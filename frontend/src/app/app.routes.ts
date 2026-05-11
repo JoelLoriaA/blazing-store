@@ -1,0 +1,27 @@
+import { Routes } from '@angular/router';
+
+import { Home } from './pages/home/home';
+import { Catalogo } from './pages/catalogo/catalogo';
+import { ProductoDetalle } from './pages/producto-detalle/producto-detalle';
+import { Carrito } from './pages/carrito/carrito';
+import { Login } from './pages/login/login';
+import { Registro } from './pages/registro/registro';
+import { Checkout } from './pages/checkout/checkout';
+import { AcercaDe } from './pages/acerca-de/acerca-de';
+
+import { AdminProductos } from './pages/admin/admin-productos/admin-productos';
+import { AdminCategorias } from './pages/admin/admin-categorias/admin-categorias';
+
+export const routes: Routes = [
+  { path: '', component: Home },
+  { path: 'catalogo', component: Catalogo },
+  { path: 'producto/:id', component: ProductoDetalle },
+  { path: 'carrito', component: Carrito },
+  { path: 'login', component: Login },
+  { path: 'registro', component: Registro },
+  { path: 'checkout', component: Checkout },
+  { path: 'acerca-de', component: AcercaDe },
+  { path: 'admin/productos', component: AdminProductos },
+  { path: 'admin/categorias', component: AdminCategorias },
+  { path: '**', redirectTo: '' }
+];
