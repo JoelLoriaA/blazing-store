@@ -1,0 +1,148 @@
+.home-shell {
+  color: #f7f7f7;
+}
+
+.hero-section {
+  min-height: calc(100vh - 12rem);
+  padding: 3rem 0 1rem;
+}
+
+.eyebrow {
+  color: #d6b15f;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  color: #ffffff;
+  font-size: clamp(2.6rem, 7vw, 5.6rem);
+  font-weight: 900;
+  line-height: 0.95;
+  max-width: 11ch;
+}
+
+.hero-copy {
+  color: #c9c9c9;
+  font-size: 1.12rem;
+  line-height: 1.7;
+  max-width: 42rem;
+}
+
+.hero-cta,
+.hero-secondary {
+  border-radius: 999px;
+  font-weight: 800;
+  padding-inline: 1.35rem;
+}
+
+.hero-visual {
+  aspect-ratio: 5 / 6;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 0.75rem;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%);
+  min-height: 24rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-visual img,
+.category-image img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.hero-badge {
+  backdrop-filter: blur(14px);
+  background: rgb(8 8 8 / 72%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0.6rem;
+  bottom: 1rem;
+  color: #ffffff;
+  display: grid;
+  gap: 0.2rem;
+  left: 1rem;
+  padding: 0.95rem 1rem;
+  position: absolute;
+  right: 1rem;
+}
+
+.hero-badge span {
+  color: #d6d6d6;
+  font-size: 0.82rem;
+}
+
+.hero-badge strong {
+  font-size: 1.15rem;
+}
+
+.category-section {
+  padding-bottom: 2rem;
+}
+
+.section-title {
+  color: #ffffff;
+  font-size: clamp(1.85rem, 4vw, 3rem);
+  font-weight: 900;
+}
+
+.section-copy {
+  color: #bdbdbd;
+  max-width: 32rem;
+}
+
+.category-card {
+  background: #111111;
+  border: 1px solid #282828;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.category-card:hover,
+.category-card:focus-within {
+  border-color: #d6b15f;
+  transform: translateY(-0.25rem);
+}
+
+.category-image {
+  aspect-ratio: 5 / 4;
+  background: #1a1a1a;
+  overflow: hidden;
+  position: relative;
+}
+
+.category-content {
+  padding: 1.25rem;
+}
+
+.category-content h3 {
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-bottom: 0.6rem;
+}
+
+.category-content p {
+  color: #bdbdbd;
+  line-height: 1.6;
+  margin: 0;
+}
+
+@media (max-width: 767.98px) {
+  .hero-section {
+    min-height: auto;
+    padding-top: 2rem;
+  }
+
+  .hero-title {
+    max-width: 12ch;
+  }
+
+  .hero-visual {
+    min-height: 20rem;
+  }
+}
