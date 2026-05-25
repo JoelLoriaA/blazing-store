@@ -1,0 +1,23 @@
+.blazing-navbar {
+  background-color: #0d0d0d;
+  border-bottom: 1px solid #242424;
+}
+
+.navbar-brand {
+  letter-spacing: 0.15rem;
+  font-size: 1.35rem;
+}
+
+.nav-link {
+  color: #cfcfcf;
+  font-weight: 500;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #ffffff;
+}
+
+.btn-outline-light {
+  border-radius: 999px;
+}

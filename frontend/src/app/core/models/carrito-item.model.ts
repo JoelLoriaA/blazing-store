@@ -1,6 +1,4 @@
-export interface Producto {
-  [key: string]: any;
-}
+import { Producto } from './producto.model';
 
 export interface CarritoItem {
   producto: Producto;
