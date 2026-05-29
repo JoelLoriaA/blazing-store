@@ -1,0 +1,51 @@
+<article class="product-card card h-100">
+  <div class="product-image-wrap">
+    @if (imagenPrincipal(); as imagen) {
+      <img
+        [ngSrc]="imagen.url"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        [alt]="imagen.textoAlternativo"
+      >
+    } @else {
+      <div class="product-image-fallback" data-testid="product-image-fallback" aria-hidden="true">
+        <span>BLAZING</span>
+      </div>
+    }
+
+    <span
+      class="stock-badge"
+      [class.stock-badge--sold-out]="!hayStock()"
+    >
+      {{ textoStock() }}
+    </span>
+  </div>
+
+  <div class="card-body product-card-body">
+    <div class="product-meta mb-2">
+      <span>{{ producto().marca.nombre }}</span>
+      <span>{{ producto().categoria.nombre }}</span>
+    </div>
+
+    <h2 class="product-title card-title">{{ producto().nombre }}</h2>
+
+    <p class="product-description card-text">
+      {{ producto().descripcion }}
+    </p>
+
+    <div class="product-footer d-flex align-items-center justify-content-between gap-3">
+      <div>
+        <span class="price-label">Desde</span>
+        @if (precioDesde(); as precio) {
+          <strong class="product-price">{{ formatoPrecio(precio) }}</strong>
+        } @else {
+          <strong class="product-price">Agotado</strong>
+        }
+      </div>
+
+      <a class="btn btn-light btn-sm product-detail-link" [routerLink]="detalleUrl()">
+        Ver detalle
+      </a>
+    </div>
+  </div>
+</article>

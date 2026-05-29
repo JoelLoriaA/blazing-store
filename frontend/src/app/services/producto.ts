@@ -19,16 +19,21 @@ export class ProductoService {
   }
 
   buscarProductos(texto: string, categoria: string, precioMax?: number): Observable<Producto[]> {
+    const textoNormalizado = texto.trim().toLowerCase();
+
     const productosFiltrados = MOCK_PRODUCTOS.filter(producto => {
       const coincideTexto =
-        producto.nombre.toLowerCase().includes(texto.toLowerCase()) ||
-        producto.descripcion.toLowerCase().includes(texto.toLowerCase());
+        !textoNormalizado ||
+        producto.nombre.toLowerCase().includes(textoNormalizado) ||
+        producto.descripcion.toLowerCase().includes(textoNormalizado) ||
+        producto.marca.nombre.toLowerCase().includes(textoNormalizado) ||
+        producto.categoria.nombre.toLowerCase().includes(textoNormalizado);
 
       const coincideCategoria =
-        !categoria || producto.categoria === categoria;
+        !categoria || producto.categoria.nombre === categoria;
 
       const coincidePrecio =
-        !precioMax || producto.precio <= precioMax;
+        !precioMax || producto.items.some(item => item.precio <= precioMax);
 
       return coincideTexto && coincideCategoria && coincidePrecio;
     });

@@ -1,3 +1,5 @@
+import { Direccion } from './direccion.model';
+
 export interface Usuario {
   idUsuario?: number;
   nombre: string;
@@ -5,4 +7,7 @@ export interface Usuario {
   correo: string;
   password: string;
   rol?: string;
+  telefono?: string;
+  direcciones?: Direccion[];
+  activo?: boolean;
 }

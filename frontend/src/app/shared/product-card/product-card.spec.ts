@@ -1,0 +1,61 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { MOCK_PRODUCTOS } from '../../core/mocks/productos.mock';
+import { ProductCard } from './product-card';
+
+describe('ProductCard', () => {
+  let fixture: ComponentFixture<ProductCard>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ProductCard],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ProductCard);
+    fixture.componentRef.setInput('producto', MOCK_PRODUCTOS[0]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+  });
+
+  it('renders product summary from the base product', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const detailLink = host.querySelector<HTMLAnchorElement>('a.product-detail-link');
+
+    expect(host.textContent).toContain('Dunk Low Panda');
+    expect(host.textContent).toContain('Blazing Select');
+    expect(host.textContent).toContain('Sneakers');
+    expect(host.textContent).toContain('Desde');
+    expect(host.textContent).toContain('₡89');
+    expect(host.textContent).toContain('4 disponibles');
+    expect(detailLink?.textContent).toContain('Ver detalle');
+    expect(detailLink?.getAttribute('href')).toBe('/producto/1');
+  });
+
+  it('shows sold out when no active item has stock', async () => {
+    fixture.componentRef.setInput('producto', {
+      ...MOCK_PRODUCTOS[0],
+      items: MOCK_PRODUCTOS[0].items.map(item => ({ ...item, stock: 0 })),
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.textContent).toContain('Agotado');
+  });
+
+  it('uses a visual fallback when the product has no image', async () => {
+    fixture.componentRef.setInput('producto', {
+      ...MOCK_PRODUCTOS[0],
+      imagenes: [],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.querySelector('[data-testid="product-image-fallback"]')).toBeTruthy();
+  });
+});

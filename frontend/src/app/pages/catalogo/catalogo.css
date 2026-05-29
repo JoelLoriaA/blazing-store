@@ -1,0 +1,121 @@
+.catalog-page {
+  color: #f7f7f7;
+  padding: 2.5rem 0 2rem;
+}
+
+.catalog-hero {
+  border-bottom: 1px solid #252525;
+  padding-bottom: 2rem;
+}
+
+.catalog-eyebrow {
+  color: #d6b15f;
+  font-size: 0.78rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.catalog-title {
+  color: #ffffff;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  font-weight: 900;
+  line-height: 0.98;
+}
+
+.catalog-copy {
+  color: #c5c5c5;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 48rem;
+}
+
+.catalog-count {
+  color: #bdbdbd;
+}
+
+.catalog-count span,
+.catalog-count strong {
+  display: block;
+}
+
+.catalog-count span {
+  color: #ffffff;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.catalog-count strong {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+}
+
+.filters-panel {
+  background: #101010;
+  border: 1px solid #292929;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.form-label {
+  color: #d8d8d8;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.filter-control {
+  background-color: #171717;
+  border-color: #333333;
+  color: #ffffff;
+}
+
+.filter-control:focus {
+  background-color: #171717;
+  border-color: #d6b15f;
+  box-shadow: 0 0 0 0.2rem rgb(214 177 95 / 20%);
+  color: #ffffff;
+}
+
+.filter-control::placeholder {
+  color: #888888;
+}
+
+.filter-control option {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.filter-clear,
+.empty-action {
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.empty-state {
+  background: #101010;
+  border: 1px solid #292929;
+  border-radius: 0.75rem;
+  padding: 3rem 1.5rem;
+}
+
+.empty-state h2 {
+  color: #ffffff;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 900;
+}
+
+.empty-state p {
+  color: #bdbdbd;
+  margin-inline: auto;
+  max-width: 34rem;
+}
+
+@media (max-width: 767.98px) {
+  .catalog-page {
+    padding-top: 1.5rem;
+  }
+
+  .filters-panel {
+    padding: 0.9rem;
+  }
+}

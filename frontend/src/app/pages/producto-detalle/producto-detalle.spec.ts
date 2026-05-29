@@ -1,22 +1,82 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
 import { ProductoDetalle } from './producto-detalle';
 
 describe('ProductoDetalle', () => {
-  let component: ProductoDetalle;
-  let fixture: ComponentFixture<ProductoDetalle>;
+  async function setup(id: string): Promise<ComponentFixture<ProductoDetalle>> {
+    TestBed.resetTestingModule();
 
-  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProductoDetalle],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: of(convertToParamMap({ id })),
+          },
+        },
+      ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProductoDetalle);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(ProductoDetalle);
+    fixture.detectChanges();
     await fixture.whenStable();
+
+    return fixture;
+  }
+
+  it('renders product detail from the route id', async () => {
+    const fixture = await setup('1');
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.textContent).toContain('Dunk Low Panda');
+    expect(host.textContent).toContain('Blazing Select');
+    expect(host.textContent).toContain('Sneakers');
+    expect(host.textContent).toContain('Sneaker clasico');
+    expect(host.querySelectorAll('[data-testid="producto-imagen"]').length).toBe(1);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('resolves the selected variant by size and color', async () => {
+    const fixture = await setup('1');
+
+    selectValue(fixture, 'talla', 'US 8');
+    selectValue(fixture, 'color', 'Blanco/Negro');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.textContent).toContain('₡89');
+    expect(host.textContent).toContain('2 disponibles');
+    expect(host.querySelector<HTMLButtonElement>('[data-testid="agregar-carrito"]')?.disabled).toBe(false);
   });
+
+  it('disables add to cart before selecting a variant', async () => {
+    const fixture = await setup('1');
+    const button = fixture.nativeElement.querySelector('[data-testid="agregar-carrito"]') as HTMLButtonElement;
+
+    expect(button.disabled).toBe(true);
+  });
+
+  it('shows a friendly message when the product does not exist', async () => {
+    const fixture = await setup('999');
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.textContent).toContain('Producto no encontrado');
+    expect(host.querySelector<HTMLAnchorElement>('a[href="/catalogo"]')?.textContent).toContain('Volver al catalogo');
+  });
+
+  function selectValue(
+    fixture: ComponentFixture<ProductoDetalle>,
+    testId: string,
+    value: string
+  ): void {
+    const select = fixture.nativeElement.querySelector(`[data-testid="selector-${testId}"]`) as HTMLSelectElement;
+
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+  }
 });

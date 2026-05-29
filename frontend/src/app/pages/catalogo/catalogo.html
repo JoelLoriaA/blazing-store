@@ -1,1 +1,126 @@
-<p>catalogo works!</p>
+<section class="catalog-page">
+  <div class="catalog-hero row align-items-end g-4 mb-4">
+    <div class="col-12 col-lg-8">
+      <p class="catalog-eyebrow mb-2">Seleccion urbana</p>
+      <h1 class="catalog-title mb-3">Catalogo Blazing</h1>
+      <p class="catalog-copy mb-0">
+        Explora sneakers, streetwear y piezas premium filtrando por marca, categoria, talla y color.
+      </p>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <div class="catalog-count text-lg-end">
+        <span>{{ productosFiltrados().length }}</span>
+        <strong>productos encontrados</strong>
+      </div>
+    </div>
+  </div>
+
+  <form class="filters-panel mb-5" [formGroup]="filtros" aria-label="Filtros de catalogo">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label" for="filtro-texto">Buscar</label>
+        <input
+          id="filtro-texto"
+          class="form-control filter-control"
+          type="search"
+          formControlName="texto"
+          placeholder="Nombre o descripcion"
+          data-testid="filtro-texto"
+        >
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg">
+        <label class="form-label" for="filtro-categoria">Categoria</label>
+        <select
+          id="filtro-categoria"
+          class="form-select filter-control"
+          formControlName="categoria"
+          data-testid="filtro-categoria"
+        >
+          <option value="">Todas</option>
+          @for (categoria of categorias(); track categoria) {
+            <option [value]="categoria">{{ categoria }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg">
+        <label class="form-label" for="filtro-marca">Marca</label>
+        <select
+          id="filtro-marca"
+          class="form-select filter-control"
+          formControlName="marca"
+          data-testid="filtro-marca"
+        >
+          <option value="">Todas</option>
+          @for (marca of marcas(); track marca) {
+            <option [value]="marca">{{ marca }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg">
+        <label class="form-label" for="filtro-talla">Talla</label>
+        <select
+          id="filtro-talla"
+          class="form-select filter-control"
+          formControlName="talla"
+          data-testid="filtro-talla"
+        >
+          <option value="">Todas</option>
+          @for (talla of tallas(); track talla) {
+            <option [value]="talla">{{ talla }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg">
+        <label class="form-label" for="filtro-color">Color</label>
+        <select
+          id="filtro-color"
+          class="form-select filter-control"
+          formControlName="color"
+          data-testid="filtro-color"
+        >
+          <option value="">Todos</option>
+          @for (color of colores(); track color) {
+            <option [value]="color">{{ color }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-12 col-lg-auto">
+        <button
+          class="btn btn-outline-light w-100 filter-clear"
+          type="button"
+          data-testid="limpiar-filtros"
+          (click)="limpiarFiltros()"
+        >
+          Limpiar
+        </button>
+      </div>
+    </div>
+  </form>
+
+  @if (productosFiltrados().length > 0) {
+    <div class="row g-4">
+      @for (producto of productosFiltrados(); track producto.idProducto) {
+        <div class="col-12 col-md-6 col-xl-4">
+          <app-product-card [producto]="producto"></app-product-card>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty-state text-center">
+      <p class="catalog-eyebrow mb-2">Sin resultados</p>
+      <h2>No encontramos productos</h2>
+      <p>
+        Ajusta los filtros o limpia la busqueda para volver a ver la seleccion Blazing.
+      </p>
+      <button class="btn btn-light empty-action" type="button" (click)="limpiarFiltros()">
+        Limpiar filtros
+      </button>
+    </div>
+  }
+</section>

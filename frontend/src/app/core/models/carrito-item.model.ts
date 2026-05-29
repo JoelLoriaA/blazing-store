@@ -1,7 +1,8 @@
-import { Producto } from './producto.model';
+import { ProductoItem } from './producto-item.model';
 
 export interface CarritoItem {
-  producto: Producto;
+  idCarritoItem: number;
+  productoItem: ProductoItem;
   cantidad: number;
   subtotal: number;
 }
