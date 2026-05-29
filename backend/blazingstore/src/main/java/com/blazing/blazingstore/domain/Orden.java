@@ -18,7 +18,6 @@ public class Orden {
     @JoinColumn(name = "id_cliente", nullable = false)
     private Cliente cliente;
 
-    // Dirección de envío seleccionada por el cliente en checkout
     @ManyToOne
     @JoinColumn(name = "id_direccion", nullable = false)
     private Direccion direccion;
@@ -37,6 +36,11 @@ public class Orden {
     @Column(name = "impuesto_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal impuestoTotal;
 
+    // Costo de envío — 0 si aplica envío gratis (regla parametrizable ENVIO_GRATIS_MINIMO)
+    @Column(name = "costo_envio", nullable = false, precision = 10, scale = 2)
+    private BigDecimal costoEnvio;
+
+    // total = subtotal + impuesto_total + costo_envio
     @Column(name = "total", nullable = false, precision = 10, scale = 2)
     private BigDecimal total;
 
@@ -63,6 +67,8 @@ public class Orden {
     public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
     public BigDecimal getImpuestoTotal() { return impuestoTotal; }
     public void setImpuestoTotal(BigDecimal impuestoTotal) { this.impuestoTotal = impuestoTotal; }
+    public BigDecimal getCostoEnvio() { return costoEnvio; }
+    public void setCostoEnvio(BigDecimal costoEnvio) { this.costoEnvio = costoEnvio; }
     public BigDecimal getTotal() { return total; }
     public void setTotal(BigDecimal total) { this.total = total; }
     public String getNumeroFactura() { return numeroFactura; }

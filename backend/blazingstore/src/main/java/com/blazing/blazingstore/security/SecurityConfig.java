@@ -11,6 +11,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -47,14 +48,17 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/blazing-store/auth/**").permitAll()
                 .requestMatchers("/blazing-store/productos/**").permitAll()
+                .requestMatchers("/blazing-store/catalogos/**").permitAll()
                 .requestMatchers("/blazing-store/categorias/**").permitAll()
                 .requestMatchers("/blazing-store/marcas/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/blazing-store/empresa").permitAll()
                 .requestMatchers("/blazing-store/admin/**").hasRole("ADMIN")
-                .requestMatchers("/blazing-store/reportes/**").hasRole("ADMIN")
-                .requestMatchers("/blazing-store/parametros/**").hasRole("ADMIN")
                 .requestMatchers("/blazing-store/empresa/**").hasRole("ADMIN")
                 .requestMatchers("/blazing-store/carrito/**").hasRole("CLIENTE")
+                .requestMatchers("/blazing-store/checkout").hasRole("CLIENTE")
                 .requestMatchers("/blazing-store/ordenes/**").hasRole("CLIENTE")
+                .requestMatchers("/blazing-store/direcciones/**").hasRole("CLIENTE")
+                .requestMatchers("/blazing-store/facturas/**").authenticated()
                 .anyRequest().authenticated()
             )
             .authenticationProvider(authenticationProvider)
