@@ -1,8 +1,14 @@
-<nav class="navbar navbar-expand-lg navbar-dark blazing-navbar sticky-top">
-  <div class="container">
+<div class="top-strip">
+  <div class="container d-flex justify-content-between gap-3">
+    <span>Envio gratuito en pedidos seleccionados</span>
+    <span>Nueva seleccion cada semana</span>
+  </div>
+</div>
 
-    <a class="navbar-brand fw-bold" routerLink="/">
-      BLAZING
+<nav class="navbar navbar-expand-lg blazing-navbar sticky-top">
+  <div class="container nav-shell">
+    <a class="navbar-brand" routerLink="/">
+      <img src="/images/home/logoblazing.png" alt="Blazing Store">
     </a>
 
     <button
@@ -12,81 +18,44 @@
       data-bs-target="#navbarBlazing"
       aria-controls="navbarBlazing"
       aria-expanded="false"
-      aria-label="Abrir menú">
-
+      aria-label="Abrir menu"
+    >
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="navbarBlazing">
-
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-
+      <ul class="navbar-nav nav-left mb-2 mb-lg-0">
         <li class="nav-item">
           <a
             class="nav-link"
             routerLink="/"
             routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }">
-
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
             Inicio
           </a>
         </li>
 
         <li class="nav-item">
-          <a
-            class="nav-link"
-            routerLink="/catalogo"
-            routerLinkActive="active">
-
-            Catálogo
+          <a class="nav-link" routerLink="/catalogo" routerLinkActive="active">
+            Catalogo
           </a>
         </li>
-
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            routerLink="/acerca-de"
-            routerLinkActive="active">
-
-            Acerca de
-          </a>
-        </li>
-
       </ul>
 
-      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-
+      <ul class="navbar-nav nav-right align-items-lg-center gap-lg-2">
         <li class="nav-item">
-          <a
-            class="nav-link"
-            routerLink="/admin/productos"
-            routerLinkActive="active">
-
-            Admin
+          <a class="nav-link" routerLink="/login" routerLinkActive="active">
+            Iniciar sesion
           </a>
         </li>
 
         <li class="nav-item">
-          <a
-            class="nav-link"
-            routerLink="/login"
-            routerLinkActive="active">
-
-            Iniciar sesión
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a
-            class="btn btn-outline-light btn-sm px-3"
-            routerLink="/carrito">
-
+          <a class="btn nav-cart" routerLink="/carrito">
             Carrito
           </a>
         </li>
-
       </ul>
-
     </div>
   </div>
 </nav>

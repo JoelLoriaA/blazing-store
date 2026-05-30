@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
+import { CarritoService } from '../../services/carrito';
 import { ProductoDetalle } from './producto-detalle';
 
 describe('ProductoDetalle', () => {
@@ -22,6 +23,7 @@ describe('ProductoDetalle', () => {
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ProductoDetalle);
+    TestBed.inject(CarritoService).limpiarCarrito();
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -59,6 +61,29 @@ describe('ProductoDetalle', () => {
     const button = fixture.nativeElement.querySelector('[data-testid="agregar-carrito"]') as HTMLButtonElement;
 
     expect(button.disabled).toBe(true);
+  });
+
+  it('adds the selected product item to the cart', async () => {
+    const fixture = await setup('1');
+    const carritoService = TestBed.inject(CarritoService);
+
+    selectValue(fixture, 'talla', 'US 8');
+    selectValue(fixture, 'color', 'Blanco/Negro');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const button = fixture.nativeElement.querySelector('[data-testid="agregar-carrito"]') as HTMLButtonElement;
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const items = carritoService.obtenerItems();
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(items.length).toBe(1);
+    expect(items[0].productoItem.idProductoItem).toBe(101);
+    expect(items[0].cantidad).toBe(1);
+    expect(host.textContent).toContain('BLZ-DLP-BN-US8 agregado al carrito');
   });
 
   it('shows a friendly message when the product does not exist', async () => {

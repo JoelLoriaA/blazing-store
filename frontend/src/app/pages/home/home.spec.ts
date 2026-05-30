@@ -26,7 +26,8 @@ describe('Home', () => {
   it('renders the Blazing ecommerce hero with a catalog CTA', () => {
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.querySelector('h1')?.textContent).toContain('Streetwear premium');
+    expect(host.querySelector('h1')?.textContent).toContain('Vintage. Sneakers. Cultura.');
+    expect(host.querySelector('img[src="/images/home/herobanner.png"]')).toBeTruthy();
     expect(host.querySelector('a[routerLink="/catalogo"]')?.textContent).toContain('Ver catalogo');
   });
 

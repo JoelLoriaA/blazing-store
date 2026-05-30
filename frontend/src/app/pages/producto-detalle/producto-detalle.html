@@ -4,117 +4,98 @@
       Volver al catalogo
     </a>
 
-    <div class="row g-4 g-xl-5 align-items-start">
-      <div class="col-12 col-lg-6">
-        <div class="detail-gallery">
-          @if (imagenPrincipal(); as imagen) {
-            <div class="main-image">
-              <img
-                [ngSrc]="imagen.url"
-                fill
-                priority
-                sizes="(max-width: 991px) 100vw, 50vw"
-                [alt]="imagen.textoAlternativo"
-                data-testid="producto-imagen"
-              >
-            </div>
-          } @else {
-            <div class="main-image image-fallback">
-              <span>BLAZING</span>
-            </div>
-          }
+    <div class="detail-layout">
+      <div class="detail-gallery">
+        <div class="main-image blazing-placeholder" data-testid="producto-imagen"></div>
 
-          @if (productoActual.imagenes.length > 1) {
-            <div class="thumb-grid mt-3">
-              @for (imagen of productoActual.imagenes; track imagen.idImagenProducto) {
-                <div class="thumb-image" data-testid="producto-imagen">
-                  <img
-                    [ngSrc]="imagen.url"
-                    fill
-                    sizes="96px"
-                    [alt]="imagen.textoAlternativo"
-                  >
-                </div>
-              }
-            </div>
-          }
-        </div>
+        @if (productoActual.imagenes.length > 1) {
+          <div class="thumb-grid mt-3">
+            @for (imagen of productoActual.imagenes; track imagen.idImagenProducto) {
+              <div class="thumb-image blazing-placeholder" data-testid="producto-imagen"></div>
+            }
+          </div>
+        }
       </div>
 
-      <div class="col-12 col-lg-6">
-        <div class="detail-panel">
-          <p class="detail-eyebrow mb-2">{{ productoActual.marca.nombre }}</p>
-          <h1 class="detail-title mb-3">{{ productoActual.nombre }}</h1>
+      <div class="detail-panel">
+        <p class="detail-eyebrow mb-2">{{ productoActual.marca.nombre }}</p>
+        <h1 class="detail-title mb-3">{{ productoActual.nombre }}</h1>
 
-          <div class="detail-tags mb-4">
-            <span>{{ productoActual.categoria.nombre }}</span>
-            @if (productoActual.tieneImpuesto) {
-              <span>Incluye impuesto</span>
+        <div class="detail-tags mb-4">
+          <span>{{ productoActual.categoria.nombre }}</span>
+          @if (productoActual.tieneImpuesto) {
+            <span>Incluye impuesto</span>
+          }
+        </div>
+
+        <p class="detail-description mb-4">
+          {{ productoActual.descripcion }}
+        </p>
+
+        <form class="variant-panel" [formGroup]="seleccionForm" aria-label="Seleccion de variante">
+          <div class="row g-3">
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="selector-talla">Talla</label>
+              <select
+                id="selector-talla"
+                class="form-select detail-control"
+                formControlName="talla"
+                data-testid="selector-talla"
+              >
+                <option value="">Selecciona talla</option>
+                @for (talla of tallasDisponibles(); track talla) {
+                  <option [value]="talla">{{ talla }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="selector-color">Color</label>
+              <select
+                id="selector-color"
+                class="form-select detail-control"
+                formControlName="color"
+                data-testid="selector-color"
+              >
+                <option value="">Selecciona color</option>
+                @for (color of coloresDisponibles(); track color) {
+                  <option [value]="color">{{ color }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </form>
+
+        <div class="purchase-panel mt-4">
+          <div>
+            <span class="price-label">Precio de variante</span>
+            @if (varianteSeleccionada(); as variante) {
+              <strong class="detail-price">{{ formatoPrecio(variante.precio) }}</strong>
+            } @else {
+              <strong class="detail-price detail-price-muted">Pendiente</strong>
             }
           </div>
 
-          <p class="detail-description mb-4">
-            {{ productoActual.descripcion }}
-          </p>
-
-          <form class="variant-panel" [formGroup]="seleccionForm" aria-label="Seleccion de variante">
-            <div class="row g-3">
-              <div class="col-12 col-sm-6">
-                <label class="form-label" for="selector-talla">Talla</label>
-                <select
-                  id="selector-talla"
-                  class="form-select detail-control"
-                  formControlName="talla"
-                  data-testid="selector-talla"
-                >
-                  <option value="">Selecciona talla</option>
-                  @for (talla of tallasDisponibles(); track talla) {
-                    <option [value]="talla">{{ talla }}</option>
-                  }
-                </select>
-              </div>
-
-              <div class="col-12 col-sm-6">
-                <label class="form-label" for="selector-color">Color</label>
-                <select
-                  id="selector-color"
-                  class="form-select detail-control"
-                  formControlName="color"
-                  data-testid="selector-color"
-                >
-                  <option value="">Selecciona color</option>
-                  @for (color of coloresDisponibles(); track color) {
-                    <option [value]="color">{{ color }}</option>
-                  }
-                </select>
-              </div>
-            </div>
-          </form>
-
-          <div class="purchase-panel mt-4">
-            <div>
-              <span class="price-label">Precio de variante</span>
-              @if (varianteSeleccionada(); as variante) {
-                <strong class="detail-price">{{ formatoPrecio(variante.precio) }}</strong>
-              } @else {
-                <strong class="detail-price detail-price-muted">Pendiente</strong>
-              }
-            </div>
-
-            <div class="stock-line">
-              {{ textoStock() }}
-            </div>
+          <div class="stock-line">
+            {{ textoStock() }}
           </div>
-
-          <button
-            class="btn btn-light btn-lg add-cart-button mt-4"
-            type="button"
-            data-testid="agregar-carrito"
-            [disabled]="botonCarritoDeshabilitado()"
-          >
-            Agregar al carrito
-          </button>
         </div>
+
+        <button
+          class="btn btn-light btn-lg add-cart-button mt-4"
+          type="button"
+          data-testid="agregar-carrito"
+          [disabled]="botonCarritoDeshabilitado()"
+          (click)="agregarAlCarrito()"
+        >
+          Agregar al carrito
+        </button>
+
+        @if (mensajeCarrito()) {
+          <p class="cart-feedback" data-testid="mensaje-carrito">
+            {{ mensajeCarrito() }}
+          </p>
+        }
       </div>
     </div>
   </section>

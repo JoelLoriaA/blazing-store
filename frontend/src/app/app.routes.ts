@@ -7,10 +7,10 @@ import { Carrito } from './pages/carrito/carrito';
 import { Login } from './pages/login/login';
 import { Registro } from './pages/registro/registro';
 import { Checkout } from './pages/checkout/checkout';
-import { AcercaDe } from './pages/acerca-de/acerca-de';
 
 import { AdminProductos } from './pages/admin/admin-productos/admin-productos';
 import { AdminCategorias } from './pages/admin/admin-categorias/admin-categorias';
+import { adminAuthGuard } from './services/admin-auth.guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -20,8 +20,8 @@ export const routes: Routes = [
   { path: 'login', component: Login },
   { path: 'registro', component: Registro },
   { path: 'checkout', component: Checkout },
-  { path: 'acerca-de', component: AcercaDe },
-  { path: 'admin/productos', component: AdminProductos },
-  { path: 'admin/categorias', component: AdminCategorias },
+  { path: 'admin', component: AdminProductos, canActivate: [adminAuthGuard] },
+  { path: 'admin/productos', component: AdminProductos, canActivate: [adminAuthGuard] },
+  { path: 'admin/categorias', component: AdminCategorias, canActivate: [adminAuthGuard] },
   { path: '**', redirectTo: '' }
 ];

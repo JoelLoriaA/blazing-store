@@ -1,6 +1,6 @@
 <section class="catalog-page">
-  <div class="catalog-hero row align-items-end g-4 mb-4">
-    <div class="col-12 col-lg-8">
+  <div class="catalog-hero">
+    <div>
       <p class="catalog-eyebrow mb-2">Seleccion urbana</p>
       <h1 class="catalog-title mb-3">Catalogo Blazing</h1>
       <p class="catalog-copy mb-0">
@@ -8,17 +8,27 @@
       </p>
     </div>
 
-    <div class="col-12 col-lg-4">
-      <div class="catalog-count text-lg-end">
-        <span>{{ productosFiltrados().length }}</span>
-        <strong>productos encontrados</strong>
-      </div>
+    <div class="catalog-count">
+      <span>{{ productosFiltrados().length }}</span>
+      <strong>productos encontrados</strong>
     </div>
   </div>
 
-  <form class="filters-panel mb-5" [formGroup]="filtros" aria-label="Filtros de catalogo">
-    <div class="row g-3 align-items-end">
-      <div class="col-12 col-lg-4">
+  <div class="catalog-layout">
+    <form class="filters-panel" [formGroup]="filtros" aria-label="Filtros de catalogo">
+      <div class="filters-heading">
+        <span>Filtros</span>
+        <button
+          class="filter-clear"
+          type="button"
+          data-testid="limpiar-filtros"
+          (click)="limpiarFiltros()"
+        >
+          Limpiar
+        </button>
+      </div>
+
+      <div class="filter-group">
         <label class="form-label" for="filtro-texto">Buscar</label>
         <input
           id="filtro-texto"
@@ -30,7 +40,7 @@
         >
       </div>
 
-      <div class="col-12 col-sm-6 col-lg">
+      <div class="filter-group">
         <label class="form-label" for="filtro-categoria">Categoria</label>
         <select
           id="filtro-categoria"
@@ -45,7 +55,7 @@
         </select>
       </div>
 
-      <div class="col-12 col-sm-6 col-lg">
+      <div class="filter-group">
         <label class="form-label" for="filtro-marca">Marca</label>
         <select
           id="filtro-marca"
@@ -60,7 +70,7 @@
         </select>
       </div>
 
-      <div class="col-12 col-sm-6 col-lg">
+      <div class="filter-group">
         <label class="form-label" for="filtro-talla">Talla</label>
         <select
           id="filtro-talla"
@@ -75,7 +85,7 @@
         </select>
       </div>
 
-      <div class="col-12 col-sm-6 col-lg">
+      <div class="filter-group">
         <label class="form-label" for="filtro-color">Color</label>
         <select
           id="filtro-color"
@@ -89,38 +99,32 @@
           }
         </select>
       </div>
+    </form>
 
-      <div class="col-12 col-lg-auto">
-        <button
-          class="btn btn-outline-light w-100 filter-clear"
-          type="button"
-          data-testid="limpiar-filtros"
-          (click)="limpiarFiltros()"
-        >
-          Limpiar
-        </button>
+    <div class="catalog-results">
+      <div class="results-toolbar">
+        <span>Mostrando seleccion actual</span>
+        <span>Vista grilla</span>
       </div>
-    </div>
-  </form>
 
-  @if (productosFiltrados().length > 0) {
-    <div class="row g-4">
-      @for (producto of productosFiltrados(); track producto.idProducto) {
-        <div class="col-12 col-md-6 col-xl-4">
-          <app-product-card [producto]="producto"></app-product-card>
+      @if (productosFiltrados().length > 0) {
+        <div class="product-grid">
+          @for (producto of productosFiltrados(); track producto.idProducto) {
+            <app-product-card [producto]="producto"></app-product-card>
+          }
+        </div>
+      } @else {
+        <div class="empty-state text-center">
+          <p class="catalog-eyebrow mb-2">Sin resultados</p>
+          <h2>No encontramos productos</h2>
+          <p>
+            Ajusta los filtros o limpia la busqueda para volver a ver la seleccion Blazing.
+          </p>
+          <button class="btn btn-light empty-action" type="button" (click)="limpiarFiltros()">
+            Limpiar filtros
+          </button>
         </div>
       }
     </div>
-  } @else {
-    <div class="empty-state text-center">
-      <p class="catalog-eyebrow mb-2">Sin resultados</p>
-      <h2>No encontramos productos</h2>
-      <p>
-        Ajusta los filtros o limpia la busqueda para volver a ver la seleccion Blazing.
-      </p>
-      <button class="btn btn-light empty-action" type="button" (click)="limpiarFiltros()">
-        Limpiar filtros
-      </button>
-    </div>
-  }
+  </div>
 </section>

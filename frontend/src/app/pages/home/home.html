@@ -1,68 +1,110 @@
 <section class="home-shell">
-  <div class="hero-section row align-items-center g-4 g-lg-5">
-    <div class="col-12 col-lg-6">
-      <p class="eyebrow mb-3">Blazing Store</p>
+  <div class="hero-section">
+    <img
+      class="hero-banner"
+      src="/images/home/herobanner.png"
+      alt="Vintage sneakers y cultura urbana Blazing"
+    >
+
+    <div class="hero-copy-block">
+      <p class="eyebrow mb-3">Fall 2026</p>
       <h1 class="hero-title mb-4">
-        Streetwear premium para rotaciones urbanas.
+        Vintage. Sneakers. Cultura.
       </h1>
       <p class="hero-copy mb-4">
-        Sneakers, hoodies, jackets y accesorios curados para una tienda ecommerce propia, moderna y lista para crecer.
+        Sneakers y piezas vintage con inventario propio, perfectamente seleccionado, curado y verificado.
       </p>
 
       <div class="d-flex flex-column flex-sm-row gap-3">
         <a class="btn btn-light btn-lg hero-cta" routerLink="/catalogo">
           Ver catalogo
         </a>
-        <a class="btn btn-outline-light btn-lg hero-secondary" routerLink="/acerca-de">
-          Conocer Blazing
+        <a class="btn btn-outline-light btn-lg hero-secondary" routerLink="/catalogo">
+          Explorar seleccion
         </a>
       </div>
     </div>
 
-    <div class="col-12 col-lg-6">
-      <div class="hero-visual" aria-label="Seleccion premium de moda urbana">
-        <img
-          ngSrc="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1100&q=80"
-          fill
-          priority
-          alt="Moda urbana premium en exhibicion"
-        >
-        <div class="hero-badge">
-          <span>Nueva seleccion</span>
-          <strong>Urban essentials</strong>
-        </div>
+    <aside class="hero-stats" aria-label="Resumen de inventario">
+      <strong>24</strong>
+      <span>Piezas nuevas</span>
+      <strong>3</strong>
+      <span>Lineas activas</span>
+    </aside>
+  </div>
+
+  <div class="ticker" aria-label="Categorias destacadas">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span>New drops</span>
+        <span>Vintage authentic</span>
+        <span>Sneakers minimal</span>
+        <span>Streetwear curated</span>
+        <span>Stock real</span>
+      </div>
+      <div class="ticker-group" aria-hidden="true">
+        <span>New drops</span>
+        <span>Vintage authentic</span>
+        <span>Sneakers minimal</span>
+        <span>Streetwear curated</span>
+        <span>Stock real</span>
       </div>
     </div>
   </div>
 
-  <section class="category-section mt-5" aria-labelledby="category-title">
-    <div class="section-header d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-end mb-4">
+  <section class="new-arrivals" aria-labelledby="arrivals-title">
+    <div class="section-header">
+      <p class="eyebrow mb-2">New arrivals</p>
+      <h2 id="arrivals-title" class="section-title mb-0">Archivo limpio, compra directa</h2>
+    </div>
+
+    <div class="arrival-grid">
+      <article class="arrival-card">
+        <div class="arrival-media blazing-placeholder"></div>
+        <div class="arrival-info">
+          <h3>Nuevas siluetas</h3>
+          <span>Desde inventario propio</span>
+        </div>
+      </article>
+
+      <article class="arrival-card">
+        <div class="arrival-media blazing-placeholder"></div>
+        <div class="arrival-info">
+          <h3>Vintage classics</h3>
+          <span>Piezas seleccionadas</span>
+        </div>
+      </article>
+
+      <article class="arrival-card">
+        <div class="arrival-media blazing-placeholder"></div>
+        <div class="arrival-info">
+          <h3>Urban essentials</h3>
+          <span>Rotacion semanal</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="category-section" aria-labelledby="category-title">
+    <div class="section-header split">
       <div>
         <p class="eyebrow mb-2">Categorias destacadas</p>
         <h2 id="category-title" class="section-title mb-0">Compra por estilo</h2>
       </div>
       <p class="section-copy mb-0">
-        Una base visual para catalogo, detalle de producto y carrito cuando el frontend avance.
+        La base visual conserva el espacio para fotografia, pero por ahora trabaja con bloques limpios.
       </p>
     </div>
 
-    <div class="row g-4">
+    <div class="category-grid">
       @for (category of featuredCategories; track category.name) {
-        <div class="col-12 col-md-4">
-          <article class="category-card h-100" data-testid="featured-category">
-            <div class="category-image">
-              <img
-                [ngSrc]="category.imageUrl"
-                fill
-                [alt]="category.alt"
-              >
-            </div>
-            <div class="category-content">
-              <h3>{{ category.name }}</h3>
-              <p>{{ category.description }}</p>
-            </div>
-          </article>
-        </div>
+        <article class="category-card" data-testid="featured-category">
+          <div class="category-image blazing-placeholder"></div>
+          <div class="category-content">
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description }}</p>
+          </div>
+        </article>
       }
     </div>
   </section>

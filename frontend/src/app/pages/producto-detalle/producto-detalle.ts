@@ -1,5 +1,4 @@
-import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,6 +6,7 @@ import { map, startWith, switchMap } from 'rxjs';
 
 import { ProductoItem } from '../../core/models/producto-item.model';
 import { Producto } from '../../core/models/producto.model';
+import { CarritoService } from '../../services/carrito';
 import { ProductoService } from '../../services/producto';
 
 interface SeleccionVariante {
@@ -21,19 +21,22 @@ interface SeleccionVarianteValores {
 
 @Component({
   selector: 'app-producto-detalle',
-  imports: [NgOptimizedImage, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './producto-detalle.html',
   styleUrl: './producto-detalle.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductoDetalle {
   private readonly route = inject(ActivatedRoute);
+  private readonly carritoService = inject(CarritoService);
   private readonly productoService = inject(ProductoService);
 
   protected readonly seleccionForm = new FormGroup<SeleccionVariante>({
     talla: new FormControl('', { nonNullable: true }),
     color: new FormControl('', { nonNullable: true }),
   });
+
+  protected readonly mensajeCarrito = signal('');
 
   protected readonly producto = toSignal(
     this.route.paramMap.pipe(
@@ -127,6 +130,19 @@ export class ProductoDetalle {
       currency: 'CRC',
       maximumFractionDigits: 0,
     }).format(precio);
+  }
+
+  protected agregarAlCarrito(): void {
+    const variante = this.varianteSeleccionada();
+
+    if (!variante || variante.stock <= 0) {
+      return;
+    }
+
+    this.carritoService.agregarItem(variante, 1);
+    this.mensajeCarrito.set(`${variante.sku} agregado al carrito`);
+
+    window.setTimeout(() => this.mensajeCarrito.set(''), 2600);
   }
 
   private obtenerOpcionesUnicas(opciones: string[]): string[] {

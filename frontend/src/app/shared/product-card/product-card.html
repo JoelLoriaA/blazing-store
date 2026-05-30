@@ -1,18 +1,9 @@
-<article class="product-card card h-100">
-  <div class="product-image-wrap">
-    @if (imagenPrincipal(); as imagen) {
-      <img
-        [ngSrc]="imagen.url"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        [alt]="imagen.textoAlternativo"
-      >
-    } @else {
-      <div class="product-image-fallback" data-testid="product-image-fallback" aria-hidden="true">
-        <span>BLAZING</span>
-      </div>
-    }
-
+<a
+  class="product-card h-100"
+  [routerLink]="detalleUrl()"
+  [attr.aria-label]="'Ver detalle de ' + producto().nombre"
+>
+  <div class="product-image-wrap blazing-placeholder" data-testid="product-image-fallback">
     <span
       class="stock-badge"
       [class.stock-badge--sold-out]="!hayStock()"
@@ -21,19 +12,19 @@
     </span>
   </div>
 
-  <div class="card-body product-card-body">
+  <div class="product-card-body">
     <div class="product-meta mb-2">
       <span>{{ producto().marca.nombre }}</span>
       <span>{{ producto().categoria.nombre }}</span>
     </div>
 
-    <h2 class="product-title card-title">{{ producto().nombre }}</h2>
+    <h2 class="product-title">{{ producto().nombre }}</h2>
 
-    <p class="product-description card-text">
+    <p class="product-description">
       {{ producto().descripcion }}
     </p>
 
-    <div class="product-footer d-flex align-items-center justify-content-between gap-3">
+    <div class="product-footer">
       <div>
         <span class="price-label">Desde</span>
         @if (precioDesde(); as precio) {
@@ -43,9 +34,9 @@
         }
       </div>
 
-      <a class="btn btn-light btn-sm product-detail-link" [routerLink]="detalleUrl()">
+      <span class="product-detail-link">
         Ver detalle
-      </a>
+      </span>
     </div>
   </div>
-</article>
+</a>

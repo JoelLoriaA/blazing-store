@@ -29,6 +29,7 @@ describe('Footer', () => {
     expect(host.querySelector('footer')).toBeTruthy();
     expect(host.textContent).toContain('BLAZING');
     expect(host.querySelector('a[routerLink="/catalogo"]')?.textContent).toContain('Catalogo');
-    expect(host.querySelector('a[routerLink="/acerca-de"]')?.textContent).toContain('Acerca de');
+    expect(host.querySelector('a[routerLink="/carrito"]')?.textContent).toContain('Carrito');
+    expect(host.textContent).not.toContain('Acerca de');
   });
 });

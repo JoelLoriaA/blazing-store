@@ -1,1 +1,114 @@
-<p>login works!</p>
+<section class="login-page">
+  <div class="login-hero">
+    <div>
+      <p class="login-eyebrow mb-2">Acceso cliente</p>
+      <h1 class="login-title mb-3">Iniciar sesion</h1>
+      <p class="login-copy mb-0">
+        Entra para continuar checkout, gestionar direcciones o acceder temporalmente al panel interno.
+      </p>
+    </div>
+
+    <div class="login-status">
+      <span>JWT</span>
+      <strong>Pendiente backend</strong>
+    </div>
+  </div>
+
+  <div class="login-layout">
+    <form class="login-panel" [formGroup]="loginForm" (ngSubmit)="enviarLogin()" aria-label="Formulario de inicio de sesion">
+      <div class="panel-heading">
+        <span>Credenciales</span>
+        <a routerLink="/registro">Crear cuenta</a>
+      </div>
+
+      @if (esAccesoAdmin()) {
+        <div class="admin-hint">
+          <span>Acceso admin temporal</span>
+          <strong>Usuario: admin / Contrasena: 123</strong>
+        </div>
+      }
+
+      <div class="form-field">
+        <label class="form-label" for="usuario">Usuario o correo</label>
+        <input
+          id="usuario"
+          class="form-control login-control"
+          type="text"
+          formControlName="usuario"
+          autocomplete="username"
+          placeholder="admin"
+          data-testid="login-usuario"
+        >
+
+        @if (loginForm.controls.usuario.touched && loginForm.controls.usuario.invalid) {
+          <p class="field-error">Ingresa usuario o correo.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="password">Contrasena</label>
+        <input
+          id="password"
+          class="form-control login-control"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="123"
+          data-testid="login-password"
+        >
+
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <p class="field-error">Ingresa la contrasena.</p>
+        }
+      </div>
+
+      <div class="login-options">
+        <label class="remember-check">
+          <input type="checkbox" formControlName="recordarSesion">
+          <span>Recordar sesion</span>
+        </label>
+
+        <button class="ghost-action" type="button">
+          Recuperar acceso
+        </button>
+      </div>
+
+      <button class="btn btn-light login-button" type="submit" data-testid="login-submit">
+        Entrar
+      </button>
+
+      @if (mensajeMock()) {
+        <p class="login-message" data-testid="login-message">
+          {{ mensajeMock() }}
+        </p>
+      }
+    </form>
+
+    <aside class="login-info">
+      <div class="info-media blazing-placeholder" aria-hidden="true"></div>
+
+      <div class="info-block">
+        <p class="login-eyebrow mb-2">Preparado para seguridad real</p>
+        <h2>Spring Security + JWT</h2>
+        <p>
+          Esta pantalla queda lista para conectar con el backend cuando existan usuarios, roles, tokens y validacion desde SQL Server.
+        </p>
+      </div>
+
+      <dl class="access-list">
+        <div>
+          <dt>Visitante</dt>
+          <dd>Catalogo y detalle disponibles sin iniciar sesion.</dd>
+        </div>
+        <div>
+          <dt>Cliente</dt>
+          <dd>Checkout, direcciones e historial de ordenes.</dd>
+        </div>
+        <div>
+          <dt>Admin</dt>
+          <dd>Acceso mock con admin / 123, luego roles + JWT desde base de datos.</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</section>

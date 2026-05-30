@@ -1,1 +1,125 @@
-<p>carrito works!</p>
+<section class="cart-page">
+  <div class="cart-hero">
+    <div>
+      <p class="cart-eyebrow mb-2">Compra en linea</p>
+      <h1 class="cart-title mb-3">Carrito</h1>
+      <p class="cart-copy mb-0">
+        Revisa tus variantes seleccionadas, ajusta cantidades y confirma que cada SKU tenga stock disponible.
+      </p>
+    </div>
+
+    <div class="cart-count">
+      <span>{{ items().length }}</span>
+      <strong>{{ items().length === 1 ? 'linea activa' : 'lineas activas' }}</strong>
+    </div>
+  </div>
+
+  @if (hayItems()) {
+    <div class="cart-layout">
+      <div class="cart-lines" aria-label="Items del carrito">
+        <div class="cart-lines-header">
+          <span>ProductoItem</span>
+          <button class="clear-button" type="button" (click)="limpiarCarrito()">
+            Vaciar carrito
+          </button>
+        </div>
+
+        @for (item of items(); track item.productoItem.idProductoItem) {
+          <article class="cart-item">
+            <div class="item-media blazing-placeholder" aria-hidden="true"></div>
+
+            <div class="item-main">
+              <div>
+                <p class="item-sku mb-2">{{ item.productoItem.sku }}</p>
+                <h2 class="item-title mb-0">Producto item #{{ item.productoItem.idProductoItem }}</h2>
+              </div>
+
+              <div class="item-meta">
+                <span>Talla {{ item.productoItem.talla.nombre }}</span>
+                <span>{{ item.productoItem.color.nombre }}</span>
+                <span>Stock {{ item.productoItem.stock }}</span>
+              </div>
+            </div>
+
+            <div class="item-price">
+              <span>Unitario</span>
+              <strong>{{ formatoPrecio(item.productoItem.precio) }}</strong>
+            </div>
+
+            <div class="quantity-control" aria-label="Cantidad">
+              <button
+                type="button"
+                aria-label="Disminuir cantidad"
+                (click)="decrementar(item)"
+              >
+                -
+              </button>
+              <span>{{ item.cantidad }}</span>
+              <button
+                type="button"
+                aria-label="Aumentar cantidad"
+                [disabled]="item.cantidad >= item.productoItem.stock"
+                (click)="incrementar(item)"
+              >
+                +
+              </button>
+            </div>
+
+            <div class="item-subtotal">
+              <span>Subtotal</span>
+              <strong>{{ formatoPrecio(item.subtotal) }}</strong>
+            </div>
+
+            <button
+              class="remove-button"
+              type="button"
+              aria-label="Eliminar item"
+              (click)="eliminarItem(item.productoItem.idProductoItem)"
+            >
+              Eliminar
+            </button>
+          </article>
+        }
+      </div>
+
+      <aside class="cart-summary" aria-label="Resumen del carrito">
+        <p class="cart-eyebrow mb-2">Resumen</p>
+        <h2 class="summary-title">Orden actual</h2>
+
+        <dl class="summary-list">
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{{ formatoPrecio(subtotal()) }}</dd>
+          </div>
+          <div>
+            <dt>Impuesto 13%</dt>
+            <dd>{{ formatoPrecio(impuesto()) }}</dd>
+          </div>
+          <div class="summary-total">
+            <dt>Total</dt>
+            <dd>{{ formatoPrecio(total()) }}</dd>
+          </div>
+        </dl>
+
+        <a class="btn btn-light checkout-button" routerLink="/checkout">
+          Continuar checkout
+        </a>
+
+        <a class="continue-link" routerLink="/catalogo">
+          Seguir comprando
+        </a>
+      </aside>
+    </div>
+  } @else {
+    <div class="empty-cart">
+      <p class="cart-eyebrow mb-2">Sin items</p>
+      <h2>Tu carrito esta vacio</h2>
+      <p>
+        Selecciona una talla y color desde el detalle de producto para agregar un ProductoItem al carrito.
+      </p>
+      <a class="btn btn-light" routerLink="/catalogo">
+        Ver catalogo
+      </a>
+    </div>
+  }
+</section>

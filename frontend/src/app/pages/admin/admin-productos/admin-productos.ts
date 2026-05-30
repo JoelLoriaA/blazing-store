@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-admin-productos',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './admin-productos.html',
   styleUrl: './admin-productos.css',
 })

@@ -21,7 +21,7 @@ describe('ProductCard', () => {
 
   it('renders product summary from the base product', () => {
     const host: HTMLElement = fixture.nativeElement;
-    const detailLink = host.querySelector<HTMLAnchorElement>('a.product-detail-link');
+    const cardLink = host.querySelector<HTMLAnchorElement>('a.product-card');
 
     expect(host.textContent).toContain('Dunk Low Panda');
     expect(host.textContent).toContain('Blazing Select');
@@ -29,8 +29,8 @@ describe('ProductCard', () => {
     expect(host.textContent).toContain('Desde');
     expect(host.textContent).toContain('₡89');
     expect(host.textContent).toContain('4 disponibles');
-    expect(detailLink?.textContent).toContain('Ver detalle');
-    expect(detailLink?.getAttribute('href')).toBe('/producto/1');
+    expect(cardLink?.textContent).toContain('Ver detalle');
+    expect(cardLink?.getAttribute('href')).toBe('/producto/1');
   });
 
   it('shows sold out when no active item has stock', async () => {

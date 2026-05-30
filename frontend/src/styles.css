@@ -1,1 +1,138 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --blazing-black: #0d0d0d;
+  --blazing-white: #ffffff;
+  --blazing-off-white: #f2f0ed;
+  --blazing-stone: #e0ddd9;
+  --blazing-muted: #b0aca7;
+  --blazing-ink-muted: #6f6b66;
+  --blazing-line: #e0ddd9;
+  --blazing-panel: #ebe8e3;
+  --blazing-panel-soft: #f7f6f3;
+  --blazing-shadow: 0 1rem 3rem rgb(13 13 13 / 8%);
+  --font-display: 'Bebas Neue', Impact, sans-serif;
+  --font-body: 'Space Grotesk', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  background:
+    linear-gradient(90deg, rgb(13 13 13 / 3%) 1px, transparent 1px) 0 0 / 5rem 5rem,
+    var(--blazing-off-white);
+  color: var(--blazing-black);
+  font-family: var(--font-body);
+  margin: 0;
+  min-height: 100%;
+}
+
+body::selection {
+  background: var(--blazing-black);
+  color: var(--blazing-white);
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+.container {
+  max-width: 1320px;
+}
+
+.btn {
+  border-radius: 0;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.btn-light {
+  background: var(--blazing-black);
+  border-color: var(--blazing-black);
+  color: var(--blazing-white);
+}
+
+.btn-light:hover,
+.btn-light:focus-visible {
+  background: transparent;
+  border-color: var(--blazing-black);
+  color: var(--blazing-black);
+}
+
+.btn-outline-light {
+  border-color: var(--blazing-black);
+  color: var(--blazing-black);
+}
+
+.btn-outline-light:hover,
+.btn-outline-light:focus-visible {
+  background: var(--blazing-black);
+  border-color: var(--blazing-black);
+  color: var(--blazing-white);
+}
+
+.blazing-placeholder {
+  background:
+    linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 45%) 48%, transparent 100%),
+    repeating-linear-gradient(90deg, transparent 0 24%, rgb(13 13 13 / 4%) 24% 24.2%, transparent 24.2% 50%),
+    var(--blazing-panel);
+  background-size: 220% 100%, 100% 100%, 100% 100%;
+  color: rgb(13 13 13 / 18%);
+  overflow: hidden;
+  position: relative;
+}
+
+.blazing-placeholder::before {
+  content: 'PHOTO RESERVED';
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3vw, 2.2rem);
+  left: 50%;
+  letter-spacing: 0.08em;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.blazing-placeholder::after {
+  animation: blazing-scan 5s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, rgb(13 13 13 / 8%), transparent);
+  content: '';
+  inset: 0;
+  position: absolute;
+  transform: translateX(-100%);
+}
+
+@keyframes blazing-scan {
+  0%,
+  35% {
+    transform: translateX(-100%);
+  }
+
+  70%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
