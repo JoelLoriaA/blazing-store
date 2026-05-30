@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/blazing-store/admin/reportes")
+@RequestMapping("/admin/reportes")
 public class ReporteController {
 
     @Autowired

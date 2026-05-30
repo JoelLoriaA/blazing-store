@@ -1,5 +1,6 @@
 package com.blazing.blazingstore.domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
@@ -14,6 +15,7 @@ public class OrdenDetalle {
 
     @ManyToOne
     @JoinColumn(name = "id_orden", nullable = false)
+    @JsonBackReference("orden-detalles")
     private Orden orden;
 
     // SIEMPRE apunta a PRODUCTO_ITEM — snapshot permanente

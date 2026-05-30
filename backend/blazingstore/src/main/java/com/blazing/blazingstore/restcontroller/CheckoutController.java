@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/blazing-store/checkout")
+@RequestMapping("/checkout")
 public class CheckoutController {
 
     @Autowired private CheckoutBusiness checkoutBusiness;

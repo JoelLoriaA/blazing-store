@@ -1,6 +1,7 @@
 // PRODUCTO_ITEM.java — variante vendible real
 package com.blazing.blazingstore.domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
@@ -15,6 +16,7 @@ public class ProductoItem {
 
     @ManyToOne
     @JoinColumn(name = "id_producto", nullable = false)
+    @JsonBackReference("producto-items")
     private Producto producto;
 
     @ManyToOne

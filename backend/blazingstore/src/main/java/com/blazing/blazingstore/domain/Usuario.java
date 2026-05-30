@@ -1,5 +1,6 @@
 package com.blazing.blazingstore.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -38,6 +39,7 @@ public class Usuario {
 
     // Relación 1:1 con CLIENTE (lado inverso)
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL)
+    @JsonIgnore
     private Cliente cliente;
 
     public Usuario() {}

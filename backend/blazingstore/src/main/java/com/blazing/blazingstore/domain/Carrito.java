@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 @Entity
 @Table(name = "CARRITO")
 public class Carrito {
@@ -26,6 +28,7 @@ public class Carrito {
 
     // Un carrito tiene múltiples líneas de detalle
     @OneToMany(mappedBy = "carrito", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
     private List<CarritoDetalle> detalles;
 
     public Carrito() {}

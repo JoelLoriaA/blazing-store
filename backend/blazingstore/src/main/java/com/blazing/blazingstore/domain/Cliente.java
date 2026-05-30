@@ -1,5 +1,6 @@
 package com.blazing.blazingstore.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -29,6 +30,7 @@ public class Cliente {
 
     // Un cliente puede tener múltiples carritos
     @OneToMany(mappedBy = "cliente")
+    @JsonIgnore
     private List<Carrito> carritos;
 
     // Un cliente puede tener múltiples órdenes

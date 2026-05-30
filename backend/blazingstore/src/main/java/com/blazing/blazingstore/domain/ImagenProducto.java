@@ -1,5 +1,6 @@
 package com.blazing.blazingstore.domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 @Entity
@@ -13,6 +14,7 @@ public class ImagenProducto {
 
     @ManyToOne
     @JoinColumn(name = "id_producto", nullable = false)
+    @JsonBackReference("producto-imagenes")
     private Producto producto;
 
     // URL externa (CDN, S3, Cloudinary, etc.)

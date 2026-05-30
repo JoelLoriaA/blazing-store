@@ -3,6 +3,8 @@ package com.blazing.blazingstore.domain;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 @Entity
 @Table(name = "CARRITO_DETALLE")
 public class CarritoDetalle {
@@ -14,6 +16,7 @@ public class CarritoDetalle {
 
     @ManyToOne
     @JoinColumn(name = "id_carrito", nullable = false)
+    @JsonBackReference
     private Carrito carrito;
 
     //SIEMPRE apunta a PRODUCTO_ITEM (variante), nunca a PRODUCTO

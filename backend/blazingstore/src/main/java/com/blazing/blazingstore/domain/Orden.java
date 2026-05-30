@@ -1,5 +1,6 @@
 package com.blazing.blazingstore.domain;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -49,6 +50,7 @@ public class Orden {
     private String numeroFactura;
 
     @OneToMany(mappedBy = "orden", cascade = CascadeType.ALL)
+    @JsonManagedReference("orden-detalles")
     private List<OrdenDetalle> detalles;
 
     public Orden() {}

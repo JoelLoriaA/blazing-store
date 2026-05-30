@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/blazing-store")
+@RequestMapping("")
 public class OrdenController {
 
     @Autowired private OrdenBusiness ordenBusiness;

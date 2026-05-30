@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/blazing-store/carrito")
+@RequestMapping("/carrito")
 public class CarritoController {
 
     @Autowired private CarritoBusiness carritoBusiness;

@@ -1,6 +1,7 @@
 // PRODUCTO.java
 package com.blazing.blazingstore.domain;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.List;
@@ -56,10 +57,12 @@ public class Producto {
 
     // Relación 1:N con PRODUCTO_ITEM (un producto tiene muchos ítems/variantes)
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL)
+    @JsonManagedReference("producto-items")
     private List<ProductoItem> items;
 
     // Relación 1:N con IMAGEN_PRODUCTO
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL)
+    @JsonManagedReference("producto-imagenes")
     private List<ImagenProducto> imagenes;
 
     public Producto() {}
