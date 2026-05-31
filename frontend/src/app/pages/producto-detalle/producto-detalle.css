@@ -33,6 +33,7 @@
 .main-image {
   aspect-ratio: 4 / 5;
   border: 1px solid var(--blazing-line);
+  overflow: hidden;
 }
 
 .thumb-grid {
@@ -44,6 +45,14 @@
 .thumb-image {
   aspect-ratio: 1;
   border: 1px solid var(--blazing-line);
+  overflow: hidden;
+}
+
+.detail-image {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
 }
 
 .detail-panel {
@@ -178,6 +187,94 @@
   margin: 0.85rem 0 0;
   text-align: center;
   text-transform: uppercase;
+}
+
+.login-dialog-backdrop {
+  align-items: center;
+  background: rgb(13 13 13 / 58%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem;
+  position: fixed;
+  z-index: 1050;
+}
+
+.login-dialog {
+  background: var(--blazing-panel-soft);
+  border: 1px solid var(--blazing-black);
+  color: var(--blazing-black);
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  width: min(100%, 28rem);
+}
+
+.dialog-heading {
+  align-items: center;
+  border-bottom: 1px solid var(--blazing-line);
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+}
+
+.dialog-heading span,
+.dialog-close,
+.dialog-link,
+.dialog-message {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dialog-heading span,
+.dialog-message {
+  color: var(--blazing-ink-muted);
+}
+
+.dialog-close {
+  background: transparent;
+  border: 0;
+  color: var(--blazing-black);
+  line-height: 1;
+}
+
+.login-dialog h2 {
+  color: var(--blazing-black);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8vw, 4.25rem);
+  line-height: 0.86;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.login-dialog p {
+  color: var(--blazing-ink-muted);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.dialog-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.dialog-submit {
+  width: 100%;
+}
+
+.dialog-link {
+  border-bottom: 1px solid currentColor;
+  color: var(--blazing-black);
+  justify-self: center;
+  text-decoration: none;
 }
 
 .not-found-state {

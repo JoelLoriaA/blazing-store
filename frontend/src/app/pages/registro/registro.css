@@ -1,0 +1,172 @@
+.register-page {
+  color: var(--blazing-black);
+  padding: 2rem 0 3rem;
+}
+
+.register-hero {
+  border-bottom: 1px solid var(--blazing-black);
+  padding: clamp(2rem, 5vw, 4rem) 0 2rem;
+}
+
+.register-eyebrow {
+  color: var(--blazing-ink-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.register-title,
+.register-info h2 {
+  color: var(--blazing-black);
+  font-family: var(--font-display);
+  letter-spacing: 0;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.register-title {
+  font-size: clamp(4rem, 11vw, 8rem);
+}
+
+.register-copy {
+  color: var(--blazing-ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  max-width: 44rem;
+}
+
+.register-layout {
+  align-items: start;
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  grid-template-columns: minmax(20rem, 0.8fr) minmax(0, 1.2fr);
+  padding-top: 2rem;
+}
+
+.register-panel,
+.register-info {
+  background: var(--blazing-panel-soft);
+  border: 1px solid var(--blazing-line);
+}
+
+.register-panel {
+  display: grid;
+  gap: 1.15rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.panel-heading {
+  align-items: center;
+  border-bottom: 1px solid var(--blazing-line);
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 0.8rem;
+}
+
+.panel-heading span,
+.panel-heading a {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.panel-heading span {
+  color: var(--blazing-ink-muted);
+}
+
+.panel-heading a {
+  border-bottom: 1px solid currentColor;
+  color: var(--blazing-black);
+  text-decoration: none;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.form-label {
+  color: var(--blazing-black);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.register-control {
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--blazing-muted);
+  border-radius: 0;
+  color: var(--blazing-black);
+  padding-inline: 0;
+}
+
+.register-control:focus {
+  background-color: transparent;
+  border-color: var(--blazing-black);
+  box-shadow: none;
+  color: var(--blazing-black);
+}
+
+.register-control::placeholder {
+  color: var(--blazing-muted);
+}
+
+.field-error,
+.register-message {
+  color: var(--blazing-ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.register-button {
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.register-message {
+  border-top: 1px solid var(--blazing-line);
+  padding-top: 1rem;
+  text-align: center;
+}
+
+.register-info {
+  display: grid;
+}
+
+.info-media {
+  aspect-ratio: 16 / 8;
+  border-bottom: 1px solid var(--blazing-line);
+}
+
+.info-block {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.register-info h2 {
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  margin-bottom: 1rem;
+}
+
+.info-block p {
+  color: var(--blazing-ink-muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 991.98px) {
+  .register-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .register-title {
+    font-size: clamp(3.5rem, 18vw, 5rem);
+  }
+}

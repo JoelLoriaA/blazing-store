@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ImagenProducto } from '../../core/models/imagen-producto.model';
@@ -13,11 +13,22 @@ import { Producto } from '../../core/models/producto.model';
 })
 export class ProductCard {
   readonly producto = input.required<Producto>();
+  protected readonly imagenConError = signal(false);
 
   protected readonly imagenPrincipal = computed<ImagenProducto | undefined>(() => {
     const imagenes = this.producto().imagenes;
 
     return imagenes.find(imagen => imagen.principal) ?? imagenes[0];
+  });
+
+  protected readonly imagenVisible = computed(() => {
+    const imagen = this.imagenPrincipal();
+
+    if (!imagen?.url || this.imagenConError()) {
+      return undefined;
+    }
+
+    return imagen;
   });
 
   protected readonly itemsActivos = computed(() =>
@@ -60,5 +71,9 @@ export class ProductCard {
       currency: 'CRC',
       maximumFractionDigits: 0,
     }).format(precio);
+  }
+
+  protected ocultarImagenRota(): void {
+    this.imagenConError.set(true);
   }
 }

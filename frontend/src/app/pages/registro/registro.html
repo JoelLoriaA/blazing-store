@@ -1,1 +1,140 @@
-<p>registro works!</p>
+<section class="register-page">
+  <div class="register-hero">
+    <div>
+      <p class="register-eyebrow mb-2">Cuenta cliente</p>
+      <h1 class="register-title mb-3">Crear cuenta</h1>
+      <p class="register-copy mb-0">
+        Registra tu nombre y correo para iniciar sesion como cliente y poder agregar productos al carrito.
+      </p>
+    </div>
+  </div>
+
+  <div class="register-layout">
+    <form class="register-panel" [formGroup]="registroForm" (ngSubmit)="crearCuenta()" aria-label="Formulario de registro">
+      <div class="panel-heading">
+        <span>Datos del cliente</span>
+        <a routerLink="/login">Ya tengo cuenta</a>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="nombre">Nombre</label>
+        <input
+          id="nombre"
+          class="form-control register-control"
+          type="text"
+          formControlName="nombre"
+          autocomplete="given-name"
+          placeholder="Emanuel"
+          data-testid="registro-nombre"
+        >
+
+        @if (registroForm.controls.nombre.touched && registroForm.controls.nombre.invalid) {
+          <p class="field-error">Ingresa tu nombre.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="correo">Correo</label>
+        <input
+          id="correo"
+          class="form-control register-control"
+          type="email"
+          formControlName="correo"
+          autocomplete="email"
+          placeholder="usuario@example.com"
+          data-testid="registro-correo"
+        >
+
+        @if (registroForm.controls.correo.touched && registroForm.controls.correo.invalid) {
+          <p class="field-error">Ingresa un correo valido.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="cedula">Cedula</label>
+        <input
+          id="cedula"
+          class="form-control register-control"
+          type="text"
+          formControlName="cedula"
+          autocomplete="off"
+          placeholder="112345678"
+          data-testid="registro-cedula"
+        >
+
+        @if (registroForm.controls.cedula.touched && registroForm.controls.cedula.invalid) {
+          <p class="field-error">Ingresa tu cedula.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="telefono">Telefono</label>
+        <input
+          id="telefono"
+          class="form-control register-control"
+          type="tel"
+          formControlName="telefono"
+          autocomplete="tel"
+          placeholder="88887777"
+          data-testid="registro-telefono"
+        >
+
+        @if (registroForm.controls.telefono.touched && registroForm.controls.telefono.invalid) {
+          <p class="field-error">Ingresa tu telefono.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="password">Contrasena</label>
+        <input
+          id="password"
+          class="form-control register-control"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          placeholder="Minimo 3 caracteres"
+          data-testid="registro-password"
+        >
+
+        @if (registroForm.controls.password.touched && registroForm.controls.password.invalid) {
+          <p class="field-error">Ingresa una contrasena.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="confirmarPassword">Confirmar contrasena</label>
+        <input
+          id="confirmarPassword"
+          class="form-control register-control"
+          type="password"
+          formControlName="confirmarPassword"
+          autocomplete="new-password"
+          placeholder="Repite la contrasena"
+          data-testid="registro-confirmar"
+        >
+      </div>
+
+      <button class="btn btn-light register-button" type="submit" data-testid="registro-submit">
+        Crear cuenta
+      </button>
+
+      @if (mensaje()) {
+        <p class="register-message" data-testid="registro-mensaje">
+          {{ mensaje() }}
+        </p>
+      }
+    </form>
+
+    <aside class="register-info">
+      <div class="info-media blazing-placeholder" aria-hidden="true"></div>
+
+      <div class="info-block">
+        <p class="register-eyebrow mb-2">Acceso cliente</p>
+        <h2>Hola, cliente</h2>
+        <p>
+          Tu cuenta se registra en la base de datos y luego inicia sesion para mostrar tu saludo y habilitar el carrito.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

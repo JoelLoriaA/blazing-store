@@ -1,47 +1,45 @@
 <section class="login-page">
   <div class="login-hero">
     <div>
-      <p class="login-eyebrow mb-2">Acceso cliente</p>
-      <h1 class="login-title mb-3">Iniciar sesion</h1>
+      <p class="login-eyebrow mb-2">{{ tituloLogin }}</p>
+      <h1 class="login-title mb-3">{{ esAccesoAdmin() ? 'Panel interno' : 'Iniciar sesion' }}</h1>
       <p class="login-copy mb-0">
-        Entra para continuar checkout, gestionar direcciones o acceder temporalmente al panel interno.
+        {{ textoLogin }}
       </p>
     </div>
 
-    <div class="login-status">
-      <span>JWT</span>
-      <strong>Pendiente backend</strong>
-    </div>
   </div>
 
   <div class="login-layout">
     <form class="login-panel" [formGroup]="loginForm" (ngSubmit)="enviarLogin()" aria-label="Formulario de inicio de sesion">
       <div class="panel-heading">
-        <span>Credenciales</span>
-        <a routerLink="/registro">Crear cuenta</a>
+        <span>{{ esAccesoAdmin() ? 'Credenciales admin' : 'Credenciales cliente' }}</span>
+        @if (!esAccesoAdmin()) {
+          <a routerLink="/registro">Crear cuenta</a>
+        }
       </div>
 
       @if (esAccesoAdmin()) {
         <div class="admin-hint">
-          <span>Acceso admin temporal</span>
-          <strong>Usuario: admin / Contrasena: 123</strong>
+          <span>Acceso admin</span>
+          <strong>Correo: admin@example.com / Contrasena: example-admin-password</strong>
         </div>
       }
 
       <div class="form-field">
-        <label class="form-label" for="usuario">Usuario o correo</label>
+        <label class="form-label" for="correo">{{ esAccesoAdmin() ? 'Correo admin' : 'Correo' }}</label>
         <input
-          id="usuario"
+          id="correo"
           class="form-control login-control"
-          type="text"
-          formControlName="usuario"
+          type="email"
+          formControlName="correo"
           autocomplete="username"
-          placeholder="admin"
+          [placeholder]="esAccesoAdmin() ? 'admin@example.com' : 'cliente@example.com'"
           data-testid="login-usuario"
         >
 
-        @if (loginForm.controls.usuario.touched && loginForm.controls.usuario.invalid) {
-          <p class="field-error">Ingresa usuario o correo.</p>
+        @if (loginForm.controls.correo.touched && loginForm.controls.correo.invalid) {
+          <p class="field-error">{{ esAccesoAdmin() ? 'Ingresa el correo admin.' : 'Ingresa un correo valido.' }}</p>
         }
       </div>
 
@@ -53,7 +51,7 @@
           type="password"
           formControlName="password"
           autocomplete="current-password"
-          placeholder="123"
+          [placeholder]="esAccesoAdmin() ? 'example-admin-password' : 'Tu contrasena'"
           data-testid="login-password"
         >
 
@@ -63,18 +61,13 @@
       </div>
 
       <div class="login-options">
-        <label class="remember-check">
-          <input type="checkbox" formControlName="recordarSesion">
-          <span>Recordar sesion</span>
-        </label>
-
         <button class="ghost-action" type="button">
           Recuperar acceso
         </button>
       </div>
 
       <button class="btn btn-light login-button" type="submit" data-testid="login-submit">
-        Entrar
+        {{ esAccesoAdmin() ? 'Entrar como admin' : 'Entrar como cliente' }}
       </button>
 
       @if (mensajeMock()) {
@@ -88,10 +81,12 @@
       <div class="info-media blazing-placeholder" aria-hidden="true"></div>
 
       <div class="info-block">
-        <p class="login-eyebrow mb-2">Preparado para seguridad real</p>
-        <h2>Spring Security + JWT</h2>
+        <p class="login-eyebrow mb-2">Acceso por tipo de usuario</p>
+        <h2>{{ esAccesoAdmin() ? 'Administrador' : 'Cliente' }}</h2>
         <p>
-          Esta pantalla queda lista para conectar con el backend cuando existan usuarios, roles, tokens y validacion desde SQL Server.
+          {{ esAccesoAdmin()
+            ? 'Los usuarios administradores se crean desde la base de datos. Usa una cuenta con rol ROLE_ADMIN.'
+            : 'El cliente puede crear cuenta o iniciar sesion con su correo usando la base de datos.' }}
         </p>
       </div>
 
@@ -106,7 +101,7 @@
         </div>
         <div>
           <dt>Admin</dt>
-          <dd>Acceso mock con admin / 123, luego roles + JWT desde base de datos.</dd>
+          <dd>Acceso solo desde /admin con una cuenta de rol administrador.</dd>
         </div>
       </dl>
     </aside>

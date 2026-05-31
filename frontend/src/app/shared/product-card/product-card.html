@@ -3,7 +3,22 @@
   [routerLink]="detalleUrl()"
   [attr.aria-label]="'Ver detalle de ' + producto().nombre"
 >
-  <div class="product-image-wrap blazing-placeholder" data-testid="product-image-fallback">
+  <div
+    class="product-image-wrap"
+    [class.blazing-placeholder]="!imagenVisible()"
+    data-testid="product-image-fallback"
+  >
+    @if (imagenVisible(); as imagen) {
+      <img
+        class="product-image"
+        [src]="imagen.url"
+        [alt]="imagen.textoAlternativo || producto().nombre"
+        loading="lazy"
+        (error)="ocultarImagenRota()"
+        data-testid="product-image"
+      >
+    }
+
     <span
       class="stock-badge"
       [class.stock-badge--sold-out]="!hayStock()"

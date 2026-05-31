@@ -5,9 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
 
 interface LoginForm {
-  usuario: FormControl<string>;
+  correo: FormControl<string>;
   password: FormControl<string>;
-  recordarSesion: FormControl<boolean>;
 }
 
 @Component({
@@ -23,19 +22,22 @@ export class Login {
   private readonly router = inject(Router);
 
   protected readonly loginForm = new FormGroup<LoginForm>({
-    usuario: new FormControl('', {
+    correo: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, Validators.email],
     }),
     password: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    recordarSesion: new FormControl(false, { nonNullable: true }),
   });
 
   protected readonly mensajeMock = signal('');
   protected readonly esAccesoAdmin = signal(this.route.snapshot.queryParamMap.get('acceso') === 'admin');
+  protected readonly tituloLogin = this.esAccesoAdmin() ? 'Acceso admin' : 'Acceso cliente';
+  protected readonly textoLogin = this.esAccesoAdmin()
+    ? 'Entrada interna para administrar productos, categorias e inventario.'
+    : 'Entra con tu correo para continuar compras, checkout y futuras direcciones.';
 
   protected enviarLogin(): void {
     this.loginForm.markAllAsTouched();
@@ -45,17 +47,26 @@ export class Login {
       return;
     }
 
-    const { usuario, password, recordarSesion } = this.loginForm.getRawValue();
-    const loginExitoso = this.auth.iniciarSesionAdmin(usuario, password, recordarSesion);
+    const { correo, password } = this.loginForm.getRawValue();
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/admin';
 
-    if (!loginExitoso) {
-      this.mensajeMock.set('Credenciales temporales invalidas. Usa admin / 123.');
+    if (!this.esAccesoAdmin()) {
+      this.auth.iniciarSesionCliente(correo, password).subscribe({
+        next: (usuario) => {
+          this.mensajeMock.set(`Hola ${usuario.nombre}, bienvenido.`);
+          void this.router.navigateByUrl('/catalogo');
+        },
+        error: () => this.mensajeMock.set('No pudimos iniciar sesion con esas credenciales.'),
+      });
       return;
     }
 
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/admin';
-
-    this.mensajeMock.set('Acceso admin temporal aprobado.');
-    void this.router.navigateByUrl(returnUrl);
+    this.auth.iniciarSesionAdmin(correo, password).subscribe({
+      next: (usuario) => {
+        this.mensajeMock.set(`Hola ${usuario.nombre}, acceso aprobado.`);
+        void this.router.navigateByUrl(returnUrl);
+      },
+      error: () => this.mensajeMock.set('Credenciales admin invalidas o sin permisos.'),
+    });
   }
 }

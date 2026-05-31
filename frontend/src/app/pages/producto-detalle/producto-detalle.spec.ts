@@ -1,18 +1,25 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
+import { API_BASE_URL } from '../../core/services/api-config';
 import { CarritoService } from '../../services/carrito';
+import { Auth } from '../../services/auth';
 import { ProductoDetalle } from './producto-detalle';
 
 describe('ProductoDetalle', () => {
   async function setup(id: string): Promise<ComponentFixture<ProductoDetalle>> {
     TestBed.resetTestingModule();
+    window.sessionStorage.clear();
 
     await TestBed.configureTestingModule({
       imports: [ProductoDetalle],
       providers: [
         provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
           useValue: {
@@ -25,7 +32,18 @@ describe('ProductoDetalle', () => {
     const fixture = TestBed.createComponent(ProductoDetalle);
     TestBed.inject(CarritoService).limpiarCarrito();
     fixture.detectChanges();
+
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const request = httpTesting.expectOne(`${API_BASE_URL}/productos/${id}`);
+
+    if (id === '999') {
+      request.flush({ error: 'Producto no encontrado' }, { status: 404, statusText: 'Not Found' });
+    } else {
+      request.flush(backendDetalle());
+    }
+
     await fixture.whenStable();
+    fixture.detectChanges();
 
     return fixture;
   }
@@ -66,6 +84,15 @@ describe('ProductoDetalle', () => {
   it('adds the selected product item to the cart', async () => {
     const fixture = await setup('1');
     const carritoService = TestBed.inject(CarritoService);
+    const httpTesting = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(Auth).iniciarSesionCliente('cliente@example.com', 'example-client-password').subscribe();
+    httpTesting.expectOne(`${API_BASE_URL}/auth/login`).flush({
+      token: 'client-token',
+      correo: 'cliente@example.com',
+      nombre: 'Cliente Prueba',
+      rol: 'ROLE_CLIENTE',
+    });
 
     selectValue(fixture, 'talla', 'US 8');
     selectValue(fixture, 'color', 'Blanco/Negro');
@@ -84,6 +111,28 @@ describe('ProductoDetalle', () => {
     expect(items[0].productoItem.idProductoItem).toBe(101);
     expect(items[0].cantidad).toBe(1);
     expect(host.textContent).toContain('BLZ-DLP-BN-US8 agregado al carrito');
+    httpTesting.verify();
+  });
+
+  it('shows a login dialog before adding to cart without a client session', async () => {
+    const fixture = await setup('1');
+    const carritoService = TestBed.inject(CarritoService);
+
+    selectValue(fixture, 'talla', 'US 8');
+    selectValue(fixture, 'color', 'Blanco/Negro');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const button = fixture.nativeElement.querySelector('[data-testid="agregar-carrito"]') as HTMLButtonElement;
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.textContent).toContain('Inicia sesion');
+    expect(host.textContent).toContain('Crear cuenta nueva');
+    expect(carritoService.obtenerItems().length).toBe(0);
   });
 
   it('shows a friendly message when the product does not exist', async () => {
@@ -103,5 +152,29 @@ describe('ProductoDetalle', () => {
 
     select.value = value;
     select.dispatchEvent(new Event('change'));
+  }
+
+  function backendDetalle(): any {
+    return {
+      producto: {
+        idProducto: 1,
+        nombre: 'Dunk Low Panda',
+        descripcion: 'Sneaker clasico',
+        aplicaImpuesto: true,
+        activo: true,
+        marca: { idMarca: 1, nombre: 'Blazing Select', descripcion: '', activo: true },
+        categorias: [{ idCategoria: 1, nombre: 'Sneakers', descripcion: '', activo: true }],
+      },
+      imagenes: [],
+      items: [{
+        idProductoItem: 101,
+        sku: 'BLZ-DLP-BN-US8',
+        talla: { idTalla: 1, nombre: 'US 8', descripcion: '', activo: true },
+        color: { idColor: 1, nombre: 'Blanco/Negro', codigoHex: '#000000', activo: true },
+        precioVenta: 89000,
+        stock: 2,
+        activo: true,
+      }],
+    };
   }
 });

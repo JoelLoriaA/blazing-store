@@ -1,7 +1,10 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { API_BASE_URL } from '../../core/services/api-config';
 import { Login } from './login';
 
 @Component({
@@ -9,47 +12,70 @@ import { Login } from './login';
 })
 class DummyAdmin {}
 
+@Component({
+  template: '',
+})
+class DummyCatalogo {}
+
 describe('Login', () => {
   let component: Login;
   let fixture: ComponentFixture<Login>;
+  let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
+    window.sessionStorage.clear();
     await TestBed.configureTestingModule({
-      imports: [Login, DummyAdmin],
-      providers: [provideRouter([{ path: 'admin', component: DummyAdmin }])],
+      imports: [Login, DummyAdmin, DummyCatalogo],
+      providers: [provideRouter([
+        { path: 'admin', component: DummyAdmin },
+        { path: 'catalogo', component: DummyCatalogo },
+      ]),
+      provideHttpClient(),
+      provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
+    httpTesting = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    httpTesting.verify();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('renders the login form prepared for backend auth', () => {
+  it('renders the separated client login form', () => {
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.textContent).toContain('Iniciar sesion');
     expect(host.querySelector('[data-testid="login-usuario"]')).toBeTruthy();
     expect(host.querySelector('[data-testid="login-password"]')).toBeTruthy();
-    expect(host.textContent).toContain('Spring Security + JWT');
+    expect(host.textContent).toContain('Cliente');
   });
 
-  it('shows a mock message when submitting valid credentials', async () => {
-    setInputValue('login-usuario', 'admin');
-    setInputValue('login-password', '123');
+  it('starts a client session with backend credentials', async () => {
+    setInputValue('login-usuario', 'cliente@example.com');
+    setInputValue('login-password', 'example-client-password');
 
     const button = fixture.nativeElement.querySelector('[data-testid="login-submit"]') as HTMLButtonElement;
     button.click();
+    httpTesting.expectOne(`${API_BASE_URL}/auth/login`).flush({
+      token: 'client-token',
+      correo: 'cliente@example.com',
+      nombre: 'Cliente Prueba',
+      rol: 'ROLE_CLIENTE',
+    });
     fixture.detectChanges();
     await fixture.whenStable();
 
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.textContent).toContain('Acceso admin temporal aprobado');
+    expect(host.textContent).toContain('Hola Cliente Prueba, bienvenido');
   });
 
   function setInputValue(testId: string, value: string): void {

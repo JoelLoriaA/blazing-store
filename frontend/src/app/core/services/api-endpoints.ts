@@ -1,14 +1,14 @@
 export const API_ENDPOINTS = {
   auth: {
     login: '/auth/login',
-    register: '/auth/register',
+    register: '/auth/registro',
     me: '/auth/me'
   },
 
   productos: {
     listar: '/productos',
     detalle: (id: number) => `/productos/${id}`,
-    buscar: '/productos/search'
+    buscar: '/productos/buscar'
   },
 
   categorias: {

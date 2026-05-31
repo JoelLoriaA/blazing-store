@@ -69,12 +69,28 @@
 }
 
 .nav-link {
+  background: transparent;
+  border: 0;
   color: var(--blazing-ink-muted);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   padding-inline: 0.85rem !important;
   position: relative;
+  text-transform: uppercase;
+}
+
+.nav-session {
+  cursor: pointer;
+}
+
+.nav-greeting {
+  color: var(--blazing-black);
+  display: inline-flex;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding-inline: 0.85rem;
   text-transform: uppercase;
 }
 
@@ -146,6 +162,11 @@
   .nav-link {
     padding-block: 0.55rem;
     padding-inline: 0 !important;
+  }
+
+  .nav-greeting {
+    padding-block: 0.55rem;
+    padding-inline: 0;
   }
 
   .nav-link::after {

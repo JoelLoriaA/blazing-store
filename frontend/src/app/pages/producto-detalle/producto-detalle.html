@@ -6,12 +6,40 @@
 
     <div class="detail-layout">
       <div class="detail-gallery">
-        <div class="main-image blazing-placeholder" data-testid="producto-imagen"></div>
+        <div
+          class="main-image"
+          [class.blazing-placeholder]="!imagenPrincipalVisible()"
+          data-testid="producto-imagen"
+        >
+          @if (imagenPrincipalVisible(); as imagen) {
+            <img
+              class="detail-image"
+              [src]="imagen.url"
+              [alt]="imagen.textoAlternativo || productoActual.nombre"
+              (error)="ocultarImagenPrincipalRota()"
+              data-testid="producto-imagen-real"
+            >
+          }
+        </div>
 
         @if (productoActual.imagenes.length > 1) {
           <div class="thumb-grid mt-3">
             @for (imagen of productoActual.imagenes; track imagen.idImagenProducto) {
-              <div class="thumb-image blazing-placeholder" data-testid="producto-imagen"></div>
+              <div
+                class="thumb-image"
+                [class.blazing-placeholder]="!imagen.url || !imagenMiniaturaVisible(imagen.idImagenProducto)"
+                data-testid="producto-imagen"
+              >
+                @if (imagen.url && imagenMiniaturaVisible(imagen.idImagenProducto)) {
+                  <img
+                    class="detail-image"
+                    [src]="imagen.url"
+                    [alt]="imagen.textoAlternativo || productoActual.nombre"
+                    loading="lazy"
+                    (error)="ocultarImagenMiniaturaRota(imagen.idImagenProducto)"
+                  >
+                }
+              </div>
             }
           </div>
         }
@@ -95,6 +123,62 @@
           <p class="cart-feedback" data-testid="mensaje-carrito">
             {{ mensajeCarrito() }}
           </p>
+        }
+
+        @if (mostrarLoginDialog()) {
+          <div class="login-dialog-backdrop" role="presentation" (click)="cerrarLoginDialog()">
+            <div class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="login-dialog-title" (click)="$event.stopPropagation()">
+              <div class="dialog-heading">
+                <span>Cuenta cliente</span>
+                <button class="dialog-close" type="button" aria-label="Cerrar" (click)="cerrarLoginDialog()">x</button>
+              </div>
+
+              <h2 id="login-dialog-title">Inicia sesion</h2>
+              <p>
+                Para agregar este producto al carrito necesitamos saber quien esta comprando.
+              </p>
+
+              <form class="dialog-form" [formGroup]="loginRapidoForm" (ngSubmit)="iniciarSesionRapida()">
+                <div class="form-field">
+                  <label class="form-label" for="loginRapidoCorreo">Correo</label>
+                  <input
+                    id="loginRapidoCorreo"
+                    class="form-control detail-control"
+                    type="email"
+                    formControlName="correo"
+                    placeholder="cliente@example.com"
+                    data-testid="login-rapido-nombre"
+                  >
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="loginRapidoPassword">Contrasena</label>
+                  <input
+                    id="loginRapidoPassword"
+                    class="form-control detail-control"
+                    type="password"
+                    formControlName="password"
+                    placeholder="Tu contrasena"
+                    data-testid="login-rapido-password"
+                  >
+                </div>
+
+                @if (mensajeLogin()) {
+                  <p class="dialog-message" data-testid="mensaje-login-rapido">
+                    {{ mensajeLogin() }}
+                  </p>
+                }
+
+                <button class="btn btn-light dialog-submit" type="submit" data-testid="login-rapido-submit">
+                  Iniciar sesion y agregar
+                </button>
+              </form>
+
+              <a class="dialog-link" routerLink="/registro">
+                Crear cuenta nueva
+              </a>
+            </div>
+          </div>
         }
       </div>
     </div>

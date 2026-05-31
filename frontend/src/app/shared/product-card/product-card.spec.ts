@@ -58,4 +58,25 @@ describe('ProductCard', () => {
 
     expect(host.querySelector('[data-testid="product-image-fallback"]')).toBeTruthy();
   });
+
+  it('renders the product image when an image URL is available', async () => {
+    fixture.componentRef.setInput('producto', {
+      ...MOCK_PRODUCTOS[0],
+      imagenes: [{
+        idImagenProducto: 1,
+        url: 'https://example.com/producto.jpg',
+        textoAlternativo: 'Foto del producto',
+        principal: true,
+        orden: 1,
+      }],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const image = fixture.nativeElement.querySelector('[data-testid="product-image"]') as HTMLImageElement;
+
+    expect(image).toBeTruthy();
+    expect(image.getAttribute('src')).toBe('https://example.com/producto.jpg');
+    expect(image.getAttribute('alt')).toBe('Foto del producto');
+  });
 });

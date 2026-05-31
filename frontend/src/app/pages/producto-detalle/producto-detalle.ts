@@ -6,6 +6,7 @@ import { map, startWith, switchMap } from 'rxjs';
 
 import { ProductoItem } from '../../core/models/producto-item.model';
 import { Producto } from '../../core/models/producto.model';
+import { Auth } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
 import { ProductoService } from '../../services/producto';
 
@@ -19,6 +20,11 @@ interface SeleccionVarianteValores {
   color: string;
 }
 
+interface LoginRapidoForm {
+  correo: FormControl<string>;
+  password: FormControl<string>;
+}
+
 @Component({
   selector: 'app-producto-detalle',
   imports: [ReactiveFormsModule, RouterLink],
@@ -28,6 +34,7 @@ interface SeleccionVarianteValores {
 })
 export class ProductoDetalle {
   private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(Auth);
   private readonly carritoService = inject(CarritoService);
   private readonly productoService = inject(ProductoService);
 
@@ -36,7 +43,16 @@ export class ProductoDetalle {
     color: new FormControl('', { nonNullable: true }),
   });
 
+  protected readonly loginRapidoForm = new FormGroup<LoginRapidoForm>({
+    correo: new FormControl('', { nonNullable: true }),
+    password: new FormControl('', { nonNullable: true }),
+  });
+
   protected readonly mensajeCarrito = signal('');
+  protected readonly mensajeLogin = signal('');
+  protected readonly mostrarLoginDialog = signal(false);
+  protected readonly imagenPrincipalConError = signal(false);
+  protected readonly imagenesConError = signal<Set<number>>(new Set());
 
   protected readonly producto = toSignal(
     this.route.paramMap.pipe(
@@ -63,6 +79,16 @@ export class ProductoDetalle {
     }
 
     return producto.imagenes.find(imagen => imagen.principal) ?? producto.imagenes[0];
+  });
+
+  protected readonly imagenPrincipalVisible = computed(() => {
+    const imagen = this.imagenPrincipal();
+
+    if (!imagen?.url || this.imagenPrincipalConError()) {
+      return undefined;
+    }
+
+    return imagen;
   });
 
   protected readonly tallasDisponibles = computed(() => {
@@ -139,10 +165,51 @@ export class ProductoDetalle {
       return;
     }
 
+    if (!this.auth.clienteAutenticado()) {
+      this.mostrarLoginDialog.set(true);
+      this.mensajeLogin.set('Inicia sesion para agregar productos al carrito.');
+      return;
+    }
+
     this.carritoService.agregarItem(variante, 1);
     this.mensajeCarrito.set(`${variante.sku} agregado al carrito`);
 
     window.setTimeout(() => this.mensajeCarrito.set(''), 2600);
+  }
+
+  protected iniciarSesionRapida(): void {
+    const { correo, password } = this.loginRapidoForm.getRawValue();
+
+    if (!correo.trim() || !password) {
+      this.mensajeLogin.set('Ingresa correo y contrasena para continuar.');
+      return;
+    }
+
+    this.auth.iniciarSesionCliente(correo, password).subscribe({
+      next: () => {
+        this.mostrarLoginDialog.set(false);
+        this.mensajeLogin.set('');
+        this.agregarAlCarrito();
+      },
+      error: () => this.mensajeLogin.set('No pudimos iniciar sesion con esas credenciales.'),
+    });
+  }
+
+  protected cerrarLoginDialog(): void {
+    this.mostrarLoginDialog.set(false);
+    this.mensajeLogin.set('');
+  }
+
+  protected ocultarImagenPrincipalRota(): void {
+    this.imagenPrincipalConError.set(true);
+  }
+
+  protected imagenMiniaturaVisible(idImagen: number): boolean {
+    return !this.imagenesConError().has(idImagen);
+  }
+
+  protected ocultarImagenMiniaturaRota(idImagen: number): void {
+    this.imagenesConError.update(ids => new Set(ids).add(idImagen));
   }
 
   private obtenerOpcionesUnicas(opciones: string[]): string[] {

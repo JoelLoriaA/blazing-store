@@ -36,25 +36,55 @@
           </a>
         </li>
 
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/catalogo" routerLinkActive="active">
-            Catalogo
-          </a>
-        </li>
+        @if (!adminAutenticado()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/catalogo" routerLinkActive="active">
+              Catalogo
+            </a>
+          </li>
+        }
       </ul>
 
       <ul class="navbar-nav nav-right align-items-lg-center gap-lg-2">
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/login" routerLinkActive="active">
-            Iniciar sesion
-          </a>
-        </li>
+        @if (adminAutenticado()) {
+          <li class="nav-item">
+            <span class="nav-greeting">Hola, {{ nombreSesion() }}</span>
+          </li>
 
-        <li class="nav-item">
-          <a class="btn nav-cart" routerLink="/carrito">
-            Carrito
-          </a>
-        </li>
+          <li class="nav-item">
+            <button class="nav-link nav-session" type="button" (click)="cerrarSesion()">
+              Cerrar sesion
+            </button>
+          </li>
+        } @else if (clienteAutenticado()) {
+          <li class="nav-item">
+            <span class="nav-greeting">Hola, {{ nombreSesion() }}</span>
+          </li>
+
+          <li class="nav-item">
+            <button class="nav-link nav-session" type="button" (click)="cerrarSesion()">
+              Cerrar sesion
+            </button>
+          </li>
+
+          <li class="nav-item">
+            <a class="btn nav-cart" routerLink="/carrito">
+              Carrito
+            </a>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login" routerLinkActive="active">
+              Iniciar sesion
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="btn nav-cart" routerLink="/carrito">
+              Carrito
+            </a>
+          </li>
+        }
       </ul>
     </div>
   </div>
