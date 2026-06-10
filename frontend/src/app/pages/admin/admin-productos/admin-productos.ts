@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Observable, of, switchMap } from 'rxjs';
 
 import { AdminItemDto, AdminProducto, AdminProductoDto, AdminProductoItem, AdminService, AdminCatalogos } from '../../../services/admin';
 
@@ -36,12 +37,12 @@ export class AdminProductos {
     nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     descripcion: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     temporada: new FormControl('', { nonNullable: true }),
-    precioBase: new FormControl(0, { nonNullable: true, validators: [Validators.min(0)] }),
+    precioBase: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(1)] }),
     aplicaImpuesto: new FormControl(true, { nonNullable: true }),
     idMarca: new FormControl<number | null>(null, { validators: [Validators.required] }),
     idCondicion: new FormControl<number | null>(null, { validators: [Validators.required] }),
     idGenero: new FormControl<number | null>(null, { validators: [Validators.required] }),
-    idCategoria: new FormControl<number | null>(null, { validators: [Validators.required] }),
+    idCategorias: new FormControl<number[]>([], { nonNullable: true, validators: [Validators.required] }),
   });
 
   protected readonly imagenForm = new FormGroup({
@@ -53,15 +54,25 @@ export class AdminProductos {
     idTalla: new FormControl<number | null>(null, { validators: [Validators.required] }),
     idColor: new FormControl<number | null>(null, { validators: [Validators.required] }),
     sku: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    precioVenta: new FormControl(0, { nonNullable: true, validators: [Validators.min(1)] }),
-    costoCompra: new FormControl(0, { nonNullable: true }),
-    stock: new FormControl(0, { nonNullable: true, validators: [Validators.min(0)] }),
+    precioVenta: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(1)] }),
+    costoCompra: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] }),
+    stock: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] }),
     autenticado: new FormControl(false, { nonNullable: true }),
   });
 
   protected readonly totalStock = computed(() =>
     this.productos().reduce((total, producto) => total + producto.stockTotal, 0)
   );
+
+  protected readonly tallasFiltradas = computed(() => {
+    const tallas = this.catalogos()?.tallas ?? [];
+    const tipoEsperado = this.tipoTallaEsperado();
+    if (!tipoEsperado) {
+      return tallas;
+    }
+
+    return tallas.filter(talla => this.normalizarSku(talla.tipoTalla ?? talla.descripcion) === tipoEsperado);
+  });
 
   constructor() {
     this.cargarCatalogos();
@@ -70,10 +81,30 @@ export class AdminProductos {
     this.productoForm.controls.precioBase.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(precioBase => {
-        if (precioBase > 0 && this.itemForm.controls.precioVenta.value === 0) {
+        if (precioBase && precioBase > 0) {
           this.itemForm.controls.precioVenta.setValue(precioBase);
         }
       });
+
+    this.productoForm.controls.nombre.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.autoGenerarSkuIfPossible(true));
+
+    this.productoForm.controls.idMarca.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.autoGenerarSkuIfPossible(true));
+
+    this.productoForm.controls.idCategorias.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.validarTallaSeleccionada());
+
+    this.itemForm.controls.idTalla.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.autoGenerarSkuIfPossible(true));
+
+    this.itemForm.controls.idColor.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.autoGenerarSkuIfPossible(true));
   }
 
   protected buscar(): void {
@@ -102,7 +133,7 @@ export class AdminProductos {
       idMarca: producto.marca.idMarca,
       idCondicion: producto.condicion?.idCondicion ?? null,
       idGenero: producto.genero?.idGenero ?? null,
-      idCategoria: producto.categorias[0]?.idCategoria ?? null,
+      idCategorias: producto.categorias.map(categoria => categoria.idCategoria),
     });
   }
 
@@ -113,12 +144,22 @@ export class AdminProductos {
       nombre: '',
       descripcion: '',
       temporada: '',
-      precioBase: 0,
+      precioBase: null,
       aplicaImpuesto: true,
       idMarca: null,
       idCondicion: null,
       idGenero: null,
-      idCategoria: null,
+      idCategorias: [],
+    });
+    this.imagenForm.reset({ urlImagen: '', principal: true });
+    this.itemForm.reset({
+      idTalla: null,
+      idColor: null,
+      sku: '',
+      precioVenta: null,
+      costoCompra: null,
+      stock: null,
+      autenticado: false,
     });
   }
 
@@ -130,17 +171,7 @@ export class AdminProductos {
     }
 
     const form = this.productoForm.getRawValue();
-    const dto: AdminProductoDto = {
-      nombre: form.nombre,
-      descripcion: form.descripcion,
-      temporada: form.temporada,
-      precioBase: form.precioBase,
-      aplicaImpuesto: form.aplicaImpuesto,
-      idMarca: Number(form.idMarca),
-      idCondicion: Number(form.idCondicion),
-      idGenero: Number(form.idGenero),
-      idCategorias: [Number(form.idCategoria)],
-    };
+    const dto = this.crearProductoDto();
 
     this.guardando.set(true);
     const seleccionado = this.seleccionado();
@@ -163,74 +194,135 @@ export class AdminProductos {
   }
 
   protected guardarImagen(): void {
-    const producto = this.seleccionado();
     this.imagenForm.markAllAsTouched();
-    if (!producto || this.imagenForm.invalid) {
-      this.mostrarError('Seleccione un producto y escriba la URL de imagen.');
+    if (this.imagenForm.invalid) {
+      this.mostrarError('Escriba la URL de imagen.');
+      return;
+    }
+    if (!this.seleccionado() && this.productoForm.invalid) {
+      this.productoForm.markAllAsTouched();
+      this.mostrarError('Complete primero los datos obligatorios del producto.');
       return;
     }
 
     this.guardando.set(true);
-    this.adminService.agregarImagen(producto.idProducto, this.imagenForm.getRawValue()).subscribe({
+    this.obtenerProductoParaDetalles().pipe(
+      switchMap((producto) => this.adminService.agregarImagen(producto.idProducto, this.imagenForm.getRawValue()))
+    ).subscribe({
       next: (productos) => this.actualizarLista(productos, 'Imagen agregada.'),
       error: () => this.finalizarError('No pudimos agregar la imagen.'),
     });
   }
 
   protected guardarItem(): void {
-    const producto = this.seleccionado();
     this.itemForm.markAllAsTouched();
-    if (!producto || this.itemForm.invalid) {
-      this.mostrarError('Seleccione un producto y complete el SKU.');
+    if (!this.itemForm.controls.sku.value) {
+      this.generarSkuSilencioso();
+    }
+    const precioBase = this.productoForm.controls.precioBase.value;
+    if (precioBase && precioBase > 0) {
+      this.itemForm.controls.precioVenta.setValue(precioBase);
+    }
+    if (this.itemForm.invalid) {
+      this.mostrarError('Complete talla, color, costo, stock y SKU.');
+      return;
+    }
+    if (!this.seleccionado() && this.productoForm.invalid) {
+      this.productoForm.markAllAsTouched();
+      this.mostrarError('Complete primero los datos obligatorios del producto.');
       return;
     }
 
-    const form = this.itemForm.getRawValue();
-    const dto: AdminItemDto = {
-      idProducto: producto.idProducto,
-      idTalla: Number(form.idTalla),
-      idColor: Number(form.idColor),
-      idEstadoProductoItem: 1,
-      sku: form.sku,
-      precioVenta: form.precioVenta,
-      costoCompra: form.costoCompra,
-      stock: form.stock,
-      autenticado: form.autenticado,
-    };
-
     this.guardando.set(true);
     const itemSeleccionado = this.itemSeleccionado();
-    const request = itemSeleccionado
-      ? this.adminService.actualizarItem(itemSeleccionado.idProductoItem, dto)
-      : this.adminService.crearItem(dto);
-
-    request.subscribe({
+    this.obtenerProductoParaDetalles().pipe(
+      switchMap((producto) => {
+        const dto = this.crearItemDto(producto);
+        return itemSeleccionado
+          ? this.adminService.actualizarItem(itemSeleccionado.idProductoItem, dto)
+          : this.adminService.crearItem(dto);
+      })
+    ).subscribe({
       next: (productos) => this.actualizarLista(productos, 'SKU guardado.'),
       error: () => this.finalizarError('No pudimos guardar el SKU.'),
     });
   }
 
   protected generarSku(): void {
-    const producto = this.seleccionado();
+    const sku = this.construirSku();
+    if (!sku) {
+      this.mostrarError('Seleccione producto/marca, talla y color para generar el SKU.');
+      return;
+    }
+
+    this.itemForm.controls.sku.setValue(sku);
+  }
+
+  protected categoriaSeleccionada(idCategoria: number): boolean {
+    return this.productoForm.controls.idCategorias.value.includes(idCategoria);
+  }
+
+  protected alternarCategoria(idCategoria: number, seleccionado: boolean): void {
+    const actuales = this.productoForm.controls.idCategorias.value;
+    const siguientes = seleccionado
+      ? Array.from(new Set([...actuales, idCategoria]))
+      : actuales.filter(id => id !== idCategoria);
+
+    this.productoForm.controls.idCategorias.setValue(siguientes);
+    this.productoForm.controls.idCategorias.markAsTouched();
+  }
+
+  private construirSku(): string {
     const catalogos = this.catalogos();
     const idTalla = this.itemForm.controls.idTalla.value;
     const idColor = this.itemForm.controls.idColor.value;
     const talla = catalogos?.tallas.find(item => item.idTalla === idTalla);
     const color = catalogos?.colores.find(item => item.idColor === idColor);
 
-    if (!producto || !talla || !color) {
-      this.mostrarError('Seleccione un producto, talla y color para generar el SKU.');
-      return;
+    // Obtener datos del producto: preferir producto seleccionado, sino usar formulario de producto
+    const producto = this.seleccionado();
+    const nombreProducto = producto?.nombre ?? this.productoForm.controls.nombre.value;
+    const idMarcaForm = producto ? producto.marca.idMarca : this.productoForm.controls.idMarca.value;
+    const marca = catalogos?.marcas.find(m => m.idMarca === Number(idMarcaForm));
+
+    if (!nombreProducto || !marca || !talla || !color) {
+      return '';
     }
 
-    const sku = [
-      this.abreviarSku(producto.nombre),
-      this.abreviarSku(producto.marca.nombre),
+    return [
+      this.abreviarSku(nombreProducto),
+      this.abreviarSku(marca.nombre),
       this.slugSku(talla.nombre),
       this.slugSku(color.nombre),
     ].filter(Boolean).join('-');
+  }
 
-    this.itemForm.controls.sku.setValue(sku);
+  private autoGenerarSkuIfPossible(reemplazar = false): void {
+    if (!reemplazar && this.itemForm.controls.sku.value) return;
+
+    const idTalla = this.itemForm.controls.idTalla.value;
+    const idColor = this.itemForm.controls.idColor.value;
+    if (!idTalla || !idColor) return;
+
+    this.generarSkuSilencioso();
+  }
+
+  private generarSkuSilencioso(): void {
+    const sku = this.construirSku();
+    if (sku) {
+      this.itemForm.controls.sku.setValue(sku);
+    }
+  }
+
+  private validarTallaSeleccionada(): void {
+    const idTalla = this.itemForm.controls.idTalla.value;
+    if (!idTalla) return;
+
+    const tallaPermitida = this.tallasFiltradas().some(talla => talla.idTalla === idTalla);
+    if (!tallaPermitida) {
+      this.itemForm.controls.idTalla.setValue(null);
+      this.itemForm.controls.sku.setValue('');
+    }
   }
 
   protected editarItem(item: AdminProductoItem): void {
@@ -280,12 +372,84 @@ export class AdminProductos {
           idMarca: creado.marca.idMarca,
           idCondicion: creado.condicion?.idCondicion ?? null,
           idGenero: creado.genero?.idGenero ?? null,
-          idCategoria: creado.categorias[0]?.idCategoria ?? null,
+          idCategorias: creado.categorias.map(categoria => categoria.idCategoria),
         });
       }
     }
     this.guardando.set(false);
     this.mostrarExito(mensaje);
+  }
+
+  private obtenerProductoParaDetalles(): Observable<AdminProducto> {
+    const producto = this.seleccionado();
+    if (producto) {
+      return of(producto);
+    }
+
+    return this.adminService.crearProductoDetalle(this.crearProductoDto()).pipe(
+      switchMap((productoCreado) => {
+        this.seleccionado.set(productoCreado);
+        this.productoForm.patchValue({
+          nombre: productoCreado.nombre,
+          descripcion: productoCreado.descripcion,
+          temporada: productoCreado.temporada,
+          precioBase: productoCreado.precioBase,
+          aplicaImpuesto: productoCreado.aplicaImpuesto,
+          idMarca: productoCreado.marca.idMarca,
+          idCondicion: productoCreado.condicion?.idCondicion ?? null,
+          idGenero: productoCreado.genero?.idGenero ?? null,
+          idCategorias: productoCreado.categorias.map(categoria => categoria.idCategoria),
+        });
+        return of(productoCreado);
+      })
+    );
+  }
+
+  private crearProductoDto(): AdminProductoDto {
+    const form = this.productoForm.getRawValue();
+    return {
+      nombre: form.nombre,
+      descripcion: form.descripcion,
+      temporada: form.temporada,
+      precioBase: Number(form.precioBase),
+      aplicaImpuesto: form.aplicaImpuesto,
+      idMarca: Number(form.idMarca),
+      idCondicion: Number(form.idCondicion),
+      idGenero: Number(form.idGenero),
+      idCategorias: form.idCategorias.map(Number),
+    };
+  }
+
+  private crearItemDto(producto: AdminProducto): AdminItemDto {
+    const form = this.itemForm.getRawValue();
+    return {
+      idProducto: producto.idProducto,
+      idTalla: Number(form.idTalla),
+      idColor: Number(form.idColor),
+      idEstadoProductoItem: 1,
+      sku: form.sku,
+      precioVenta: Number(this.productoForm.controls.precioBase.value ?? form.precioVenta),
+      costoCompra: Number(form.costoCompra),
+      stock: Number(form.stock),
+      autenticado: form.autenticado,
+    };
+  }
+
+  private tipoTallaEsperado(): string {
+    const idsCategorias = this.productoForm.controls.idCategorias.value;
+    const categorias = this.catalogos()?.categorias ?? [];
+    const nombres = idsCategorias
+      .map(id => categorias.find(categoria => categoria.idCategoria === id)?.nombre ?? '')
+      .map(nombre => this.normalizarSku(nombre));
+
+    const tieneCalzado = nombres.includes('CALZADO');
+    const tieneRopa = nombres.includes('ROPA');
+
+    if (tieneCalzado === tieneRopa) {
+      return '';
+    }
+
+    return tieneCalzado ? 'CALZADO' : 'ROPA';
   }
 
   private finalizarError(mensaje: string): void {

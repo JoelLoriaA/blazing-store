@@ -157,6 +157,11 @@ export class AdminService {
       .pipe(switchMap(() => this.buscarProductos({})));
   }
 
+  crearProductoDetalle(dto: AdminProductoDto): Observable<AdminProducto> {
+    return this.http.post<BackendProducto>(apiUrl(API_ENDPOINTS.productos.admin), dto)
+      .pipe(map((producto) => this.mapearProducto(producto)));
+  }
+
   actualizarProducto(id: number, dto: AdminProductoDto): Observable<AdminProducto[]> {
     return this.http.put<unknown>(apiUrl(API_ENDPOINTS.productos.adminActualizar(id)), dto)
       .pipe(switchMap(() => this.buscarProductos({})));
@@ -323,6 +328,8 @@ export class AdminService {
       idTalla: Number(talla?.idTalla ?? 0),
       nombre: String(talla?.nombre ?? 'Unica'),
       descripcion: String(talla?.descripcion ?? talla?.tipoTalla ?? ''),
+      tipoTalla: String(talla?.tipoTalla ?? talla?.descripcion ?? ''),
+      orden: Number(talla?.orden ?? 0),
       activo: Boolean(talla?.activo ?? true),
     };
   }

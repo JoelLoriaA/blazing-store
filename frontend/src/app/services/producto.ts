@@ -35,7 +35,8 @@ export class ProductoService {
       apiUrl(API_ENDPOINTS.productos.listar)
     ).pipe(
       map((respuesta) => Array.isArray(respuesta) ? respuesta : respuesta.content),
-      map((productos) => productos.map(producto => this.mapearProducto(producto)))
+      map((productos) => productos.map(producto => this.mapearProducto(producto))),
+      map((productos) => productos.filter(producto => producto.activo))
     );
   }
 
@@ -70,6 +71,7 @@ export class ProductoService {
       { params }
     ).pipe(
       map((productos) => productos.map(producto => this.mapearProducto(producto))),
+      map((productos) => productos.filter(producto => producto.activo)),
       map((productos) => productos.filter(producto => {
         const coincideCategoria = !categoria || producto.categoria.nombre === categoria;
         const coincidePrecio = !precioMax || producto.items.some(item => item.precio <= precioMax);

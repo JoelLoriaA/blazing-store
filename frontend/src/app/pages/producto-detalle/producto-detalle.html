@@ -1,7 +1,7 @@
 @if (producto(); as productoActual) {
   <section class="product-detail">
-    <a class="back-link d-inline-flex mb-4" routerLink="/catalogo">
-      Volver al catalogo
+    <a class="back-link d-inline-flex mb-4" [routerLink]="esVistaAdmin ? '/admin/productos' : '/catalogo'">
+      {{ esVistaAdmin ? 'Volver a productos' : 'Volver al catalogo' }}
     </a>
 
     <div class="detail-layout">
@@ -109,23 +109,25 @@
           </div>
         </div>
 
-        <button
-          class="btn btn-light btn-lg add-cart-button mt-4"
-          type="button"
-          data-testid="agregar-carrito"
-          [disabled]="botonCarritoDeshabilitado()"
-          (click)="agregarAlCarrito()"
-        >
-          Agregar al carrito
-        </button>
+        @if (!esVistaAdmin) {
+          <button
+            class="btn btn-light btn-lg add-cart-button mt-4"
+            type="button"
+            data-testid="agregar-carrito"
+            [disabled]="botonCarritoDeshabilitado()"
+            (click)="agregarAlCarrito()"
+          >
+            Agregar al carrito
+          </button>
+        }
 
-        @if (mensajeCarrito()) {
+        @if (!esVistaAdmin && mensajeCarrito()) {
           <p class="cart-feedback" data-testid="mensaje-carrito">
             {{ mensajeCarrito() }}
           </p>
         }
 
-        @if (mostrarLoginDialog()) {
+        @if (!esVistaAdmin && mostrarLoginDialog()) {
           <div class="login-dialog-backdrop" role="presentation" (click)="cerrarLoginDialog()">
             <div class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="login-dialog-title" (click)="$event.stopPropagation()">
               <div class="dialog-heading">

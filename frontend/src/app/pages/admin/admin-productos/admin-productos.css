@@ -169,6 +169,14 @@
   gap: 0.5rem;
 }
 
+.option-grid {
+  border: 1px solid var(--blazing-line);
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0.75rem;
+}
+
 .admin-message {
   border: 1px solid var(--blazing-line);
   color: var(--blazing-black);

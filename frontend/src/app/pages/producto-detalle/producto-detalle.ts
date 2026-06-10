@@ -37,6 +37,7 @@ export class ProductoDetalle {
   private readonly auth = inject(Auth);
   private readonly carritoService = inject(CarritoService);
   private readonly productoService = inject(ProductoService);
+  protected readonly esVistaAdmin = this.route.snapshot.data['adminPreview'] === true;
 
   protected readonly seleccionForm = new FormGroup<SeleccionVariante>({
     talla: new FormControl('', { nonNullable: true }),

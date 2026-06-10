@@ -20,9 +20,9 @@
       <a class="menu-link" routerLink="/admin/reportes">Reportes PDF</a>
     </aside>
 
-    <div class="admin-panel">
-      <div class="admin-split">
-        <div>
+    <div class="admin-panel config-panel">
+      <div class="config-stack">
+        <section class="config-section">
           <div class="panel-heading"><span>Empresa</span></div>
           <form class="admin-form" [formGroup]="empresaForm" (ngSubmit)="guardarEmpresa()">
             <input class="admin-control" placeholder="Nombre" formControlName="nombre">
@@ -33,9 +33,9 @@
             <input class="admin-control" placeholder="Logo URL" formControlName="logoUrl">
             <button class="admin-button" type="submit">Guardar empresa</button>
           </form>
-        </div>
+        </section>
 
-        <div>
+        <section class="config-section">
           <div class="panel-heading"><span>Parametros</span></div>
           <div class="admin-table">
             @for (parametro of parametros(); track parametro.nombre) {
@@ -55,7 +55,7 @@
               </div>
             }
           </div>
-        </div>
+        </section>
       </div>
 
       @if (mensaje()) {

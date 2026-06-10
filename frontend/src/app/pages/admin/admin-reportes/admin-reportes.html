@@ -20,16 +20,16 @@
       <a class="menu-link active" routerLink="/admin/reportes">Reportes PDF</a>
     </aside>
 
-    <div class="admin-panel">
+    <div class="admin-panel report-panel">
       @if (mensaje()) {
         <p class="admin-message">{{ mensaje() }}</p>
       }
 
-      <div class="admin-split">
-        <section>
-          <div class="panel-heading">
+      <div class="report-stack">
+        <section class="report-section">
+          <div class="panel-heading report-heading">
             <span>Ventas por cliente</span>
-            <button class="ghost-action" type="button" (click)="descargarClientes()">Generar PDF ventas por cliente</button>
+            <button class="admin-button report-action" type="button" (click)="descargarClientes()">Generar PDF ventas por cliente</button>
           </div>
           <div class="admin-table">
             <div class="table-row table-head report-row">
@@ -47,10 +47,10 @@
           </div>
         </section>
 
-        <section>
-          <div class="panel-heading">
+        <section class="report-section">
+          <div class="panel-heading report-heading">
             <span>Top productos por categoria</span>
-            <button class="ghost-action" type="button" (click)="descargarTopProductos()">Generar PDF top productos</button>
+            <button class="admin-button report-action" type="button" (click)="descargarTopProductos()">Generar PDF top productos</button>
           </div>
           <div class="admin-table">
             <div class="table-row table-head top-row">

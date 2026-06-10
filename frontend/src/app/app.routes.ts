@@ -25,6 +25,7 @@ export const routes: Routes = [
   { path: 'checkout', component: Checkout },
   { path: 'admin', component: AdminProductos, canActivate: [adminAuthGuard] },
   { path: 'admin/productos', component: AdminProductos, canActivate: [adminAuthGuard] },
+  { path: 'admin/productos/:id/ver', component: ProductoDetalle, canActivate: [adminAuthGuard], data: { adminPreview: true } },
   { path: 'admin/categorias', component: AdminCategorias, canActivate: [adminAuthGuard] },
   { path: 'admin/marcas', component: AdminMarcas, canActivate: [adminAuthGuard] },
   { path: 'admin/configuracion', component: AdminConfiguracion, canActivate: [adminAuthGuard] },
