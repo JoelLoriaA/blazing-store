@@ -116,25 +116,6 @@
   gap: 0.45rem;
 }
 
-.admin-hint {
-  border: 1px solid var(--blazing-black);
-  display: grid;
-  gap: 0.25rem;
-  padding: 0.85rem;
-}
-
-.admin-hint span,
-.admin-hint strong {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.admin-hint span {
-  color: var(--blazing-ink-muted);
-}
-
 .form-label {
   color: var(--blazing-black);
   font-size: 0.68rem;

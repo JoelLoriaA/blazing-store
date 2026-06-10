@@ -30,14 +30,6 @@
       </dl>
       <a class="btn btn-light" routerLink="/catalogo">Volver al catalogo</a>
     </div>
-  } @else if (hayItems() && !hayDirecciones()) {
-    <div class="checkout-empty">
-      <p class="checkout-eyebrow mb-2">Direccion requerida</p>
-      <h2>No hay direcciones registradas.</h2>
-      <p>
-        Solicitar backend endpoint para crear direcciones o registrar una direccion en BD.
-      </p>
-    </div>
   } @else if (hayItems()) {
     <div class="checkout-layout">
       <div class="checkout-panel">
@@ -45,38 +37,123 @@
           <span>Direccion de envio</span>
         </div>
 
-        <form [formGroup]="checkoutForm" (ngSubmit)="confirmarCompra()" aria-label="Formulario checkout">
-          <div class="form-field">
-            <label class="form-label" for="idDireccion">Direccion registrada</label>
-            <select
-              id="idDireccion"
-              class="form-select checkout-control"
-              formControlName="idDireccion"
-              data-testid="checkout-id-direccion"
-            >
-              @for (direccion of direcciones(); track direccion.idDireccion) {
-                <option [ngValue]="direccion.idDireccion">
-                  {{ textoDireccion(direccion) }}
-                </option>
-              }
-            </select>
-            <p class="field-help">
-              El checkout enviara el idDireccion de la direccion seleccionada.
+        @if (cargandoDirecciones()) {
+          <p class="field-help">Cargando direcciones registradas.</p>
+        } @else if (!hayDirecciones()) {
+          <div class="checkout-empty checkout-empty-inline">
+            <p class="checkout-eyebrow mb-2">Direccion requerida</p>
+            <h2>No hay direcciones registradas.</h2>
+            <p>
+              Registra una direccion para continuar con el checkout.
             </p>
           </div>
 
-          @if (mensaje()) {
-            <p class="checkout-message">{{ mensaje() }}</p>
-          }
-
-          <button
-            class="btn btn-light checkout-button"
-            type="submit"
-            [disabled]="procesando()"
+          <form
+            [formGroup]="direccionForm"
+            (ngSubmit)="crearDireccion()"
+            aria-label="Formulario direccion"
+            data-testid="direccion-form"
           >
-            {{ procesando() ? 'Procesando' : 'Confirmar compra' }}
-          </button>
-        </form>
+            <div class="form-field">
+              <label class="form-label" for="provincia">Provincia</label>
+              <input
+                id="provincia"
+                class="form-control checkout-control"
+                type="text"
+                formControlName="provincia"
+                data-testid="direccion-provincia"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="canton">Canton</label>
+              <input
+                id="canton"
+                class="form-control checkout-control"
+                type="text"
+                formControlName="canton"
+                data-testid="direccion-canton"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="distrito">Distrito</label>
+              <input
+                id="distrito"
+                class="form-control checkout-control"
+                type="text"
+                formControlName="distrito"
+                data-testid="direccion-distrito"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="detalle">Detalle</label>
+              <input
+                id="detalle"
+                class="form-control checkout-control"
+                type="text"
+                formControlName="detalle"
+                data-testid="direccion-detalle"
+              >
+            </div>
+
+            <label class="principal-check">
+              <input type="checkbox" formControlName="principal">
+              Usar como direccion principal
+            </label>
+
+            @if (mensajeDireccion()) {
+              <p class="checkout-message">{{ mensajeDireccion() }}</p>
+            }
+
+            <button
+              class="btn btn-light checkout-button"
+              type="submit"
+              [disabled]="guardandoDireccion()"
+            >
+              {{ guardandoDireccion() ? 'Guardando' : 'Guardar direccion' }}
+            </button>
+          </form>
+        } @else {
+          <form
+            [formGroup]="checkoutForm"
+            (ngSubmit)="confirmarCompra()"
+            aria-label="Formulario checkout"
+            data-testid="checkout-form"
+          >
+            <div class="form-field">
+              <label class="form-label" for="idDireccion">Direccion registrada</label>
+              <select
+                id="idDireccion"
+                class="form-select checkout-control"
+                formControlName="idDireccion"
+                data-testid="checkout-id-direccion"
+              >
+                @for (direccion of direcciones(); track direccion.idDireccion) {
+                  <option [ngValue]="direccion.idDireccion">
+                    {{ textoDireccion(direccion) }}
+                  </option>
+                }
+              </select>
+              <p class="field-help">
+                El checkout enviara el idDireccion de la direccion seleccionada.
+              </p>
+            </div>
+
+            @if (mensaje()) {
+              <p class="checkout-message">{{ mensaje() }}</p>
+            }
+
+            <button
+              class="btn btn-light checkout-button"
+              type="submit"
+              [disabled]="procesando()"
+            >
+              {{ procesando() ? 'Procesando' : 'Confirmar compra' }}
+            </button>
+          </form>
+        }
       </div>
 
       <aside class="checkout-summary" aria-label="Resumen de compra">

@@ -33,12 +33,14 @@ describe('Checkout', () => {
 
   it('should create', () => {
     httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush({ items: [] });
+    httpTesting.expectOne(`${API_BASE_URL}/direcciones`).flush([]);
 
     expect(component).toBeTruthy();
   });
 
   it('renders the backend cart summary before checkout', async () => {
     httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito());
+    httpTesting.expectOne(`${API_BASE_URL}/direcciones`).flush([backendDireccion()]);
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -51,6 +53,7 @@ describe('Checkout', () => {
 
   it('posts checkout with idDireccion only', async () => {
     httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito());
+    httpTesting.expectOne(`${API_BASE_URL}/direcciones`).flush([backendDireccion()]);
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -77,12 +80,55 @@ describe('Checkout', () => {
   });
 
   it('shows a clear message when the cart has no registered addresses', async () => {
-    httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito({ sinDirecciones: true }));
+    httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito());
+    httpTesting.expectOne(`${API_BASE_URL}/direcciones`).flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('No hay direcciones registradas');
-    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="direccion-provincia"]')).not.toBeNull();
+  });
+
+  it('creates an address from checkout and selects it for checkout', async () => {
+    httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito());
+    httpTesting.expectOne(`${API_BASE_URL}/direcciones`).flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    setInput('direccion-provincia', 'San Jose');
+    setInput('direccion-canton', 'Central');
+    setInput('direccion-distrito', 'Catedral');
+    setInput('direccion-detalle', 'Avenida 2');
+
+    const crearForm = fixture.nativeElement.querySelector('[data-testid="direccion-form"]') as HTMLFormElement;
+    crearForm.dispatchEvent(new Event('submit'));
+
+    const createRequest = httpTesting.expectOne(`${API_BASE_URL}/direcciones`);
+    expect(createRequest.request.method).toBe('POST');
+    expect(createRequest.request.body).toEqual({
+      provincia: 'San Jose',
+      canton: 'Central',
+      distrito: 'Catedral',
+      detalle: 'Avenida 2',
+      principal: true,
+    });
+    createRequest.flush(backendDireccion());
+
+    httpTesting.expectOne(`${API_BASE_URL}/direcciones`).flush([backendDireccion()]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const form = fixture.nativeElement.querySelector('[data-testid="checkout-form"]') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit'));
+
+    const checkoutRequest = httpTesting.expectOne(`${API_BASE_URL}/checkout`);
+    expect(checkoutRequest.request.body).toEqual({ idDireccion: 7 });
+    checkoutRequest.flush({
+      idOrden: 9001,
+      estado: 'Pagada',
+      total: 100570,
+      fechaCreacion: '2026-06-10T00:00:00',
+    });
   });
 
   function backendCarrito(overrides: Record<string, unknown> = {}): any {
@@ -102,21 +148,26 @@ describe('Checkout', () => {
           activo: true,
         },
       }],
-      carrito: {
-        cliente: {
-          direcciones: overrides['sinDirecciones'] ? [] : [{
-            idDireccion: 7,
-            provincia: 'San Jose',
-            canton: 'Central',
-            distrito: 'Catedral',
-            detalle: 'Avenida 2',
-            principal: true,
-          }],
-        },
-      },
       subtotal: 89000,
       impuesto: 11570,
       total: 100570,
     };
+  }
+
+  function backendDireccion() {
+    return {
+      idDireccion: 7,
+      provincia: 'San Jose',
+      canton: 'Central',
+      distrito: 'Catedral',
+      detalle: 'Avenida 2',
+      principal: true,
+    };
+  }
+
+  function setInput(testId: string, value: string): void {
+    const input = fixture.nativeElement.querySelector(`[data-testid="${testId}"]`) as HTMLInputElement;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
   }
 });

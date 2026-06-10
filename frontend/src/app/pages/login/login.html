@@ -19,13 +19,6 @@
         }
       </div>
 
-      @if (esAccesoAdmin()) {
-        <div class="admin-hint">
-          <span>Acceso admin</span>
-          <strong>Correo: admin@example.com / Contrasena: example-admin-password</strong>
-        </div>
-      }
-
       <div class="form-field">
         <label class="form-label" for="correo">{{ esAccesoAdmin() ? 'Correo admin' : 'Correo' }}</label>
         <input
@@ -34,7 +27,7 @@
           type="email"
           formControlName="correo"
           autocomplete="username"
-          [placeholder]="esAccesoAdmin() ? 'admin@example.com' : 'cliente@example.com'"
+          [placeholder]="esAccesoAdmin() ? 'correo administrativo' : 'cliente@example.com'"
           data-testid="login-usuario"
         >
 
@@ -51,7 +44,7 @@
           type="password"
           formControlName="password"
           autocomplete="current-password"
-          [placeholder]="esAccesoAdmin() ? 'example-admin-password' : 'Tu contrasena'"
+          placeholder="Tu contrasena"
           data-testid="login-password"
         >
 

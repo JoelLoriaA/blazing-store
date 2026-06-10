@@ -58,6 +58,17 @@ describe('Login', () => {
     expect(host.textContent).toContain('Cliente');
   });
 
+  it('does not expose administrator credentials in the login markup', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const usuario = host.querySelector('[data-testid="login-usuario"]') as HTMLInputElement;
+    const password = host.querySelector('[data-testid="login-password"]') as HTMLInputElement;
+
+    expect(host.textContent).not.toContain('admin@example.com');
+    expect(host.textContent).not.toContain('example-admin-password');
+    expect(usuario.placeholder).not.toContain('admin@example.com');
+    expect(password.placeholder).not.toContain('example-admin-password');
+  });
+
   it('starts a client session with backend credentials', async () => {
     setInputValue('login-usuario', 'cliente@example.com');
     setInputValue('login-password', 'example-client-password');

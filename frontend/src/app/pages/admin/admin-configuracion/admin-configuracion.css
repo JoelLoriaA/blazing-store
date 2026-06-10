@@ -1,0 +1,6 @@
+@import '../admin-productos/admin-productos.css';
+
+.config-row {
+  align-items: center;
+  grid-template-columns: minmax(10rem, 1fr) minmax(8rem, 0.8fr) auto;
+}

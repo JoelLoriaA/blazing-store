@@ -67,6 +67,22 @@
   margin-top: 0.75rem;
 }
 
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.principal-check {
+  align-items: center;
+  display: flex;
+  font-weight: 600;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.checkout-empty-inline {
+  margin-bottom: 1rem;
+}
+
 .checkout-button {
   margin-top: 1rem;
   width: 100%;

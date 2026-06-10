@@ -1,1 +1,64 @@
-<p>admin-categorias works!</p>
+<section class="admin-page">
+  <div class="admin-hero">
+    <div>
+      <p class="admin-eyebrow mb-2">Panel interno</p>
+      <h1 class="admin-title mb-3">Categorias</h1>
+      <p class="admin-copy mb-0">Mantenimiento de categorias usadas en el catalogo de productos.</p>
+    </div>
+    <div class="admin-status">
+      <span>Total</span>
+      <strong>{{ categorias().length }}</strong>
+    </div>
+  </div>
+
+  <div class="admin-layout">
+    <aside class="admin-menu" aria-label="Menu administrativo">
+      <a class="menu-link" routerLink="/admin/productos">Productos</a>
+      <a class="menu-link active" routerLink="/admin/categorias">Categorias</a>
+      <a class="menu-link" routerLink="/admin/marcas">Marcas</a>
+      <a class="menu-link" routerLink="/admin/configuracion">Empresa y parametros</a>
+      <a class="menu-link" routerLink="/admin/reportes">Reportes PDF</a>
+    </aside>
+
+    <div class="admin-panel">
+      <div class="panel-heading">
+        <span>{{ seleccionada() ? 'Editar categoria' : 'Nueva categoria' }}</span>
+        <button class="ghost-action" type="button" (click)="nueva()">Limpiar</button>
+      </div>
+
+      <form class="admin-form admin-form-grid category-form" [formGroup]="form" (ngSubmit)="guardar()">
+        <input class="admin-control" type="text" placeholder="Nombre" formControlName="nombre">
+        <input class="admin-control" type="text" placeholder="Descripcion" formControlName="descripcion">
+        <label class="admin-check">
+          <input type="checkbox" formControlName="activo">
+          Activa
+        </label>
+        <button class="admin-button" type="submit">Guardar</button>
+      </form>
+
+      @if (mensaje()) {
+        <p class="admin-message" [class.admin-message--success]="mensajeTipo() === 'success'" [class.admin-message--error]="mensajeTipo() === 'error'">{{ mensaje() }}</p>
+      }
+
+      <div class="admin-table">
+        <div class="table-row table-head category-row">
+          <span>Nombre</span>
+          <span>Descripcion</span>
+          <span>Estado</span>
+          <span>Acciones</span>
+        </div>
+        @for (categoria of categorias(); track categoria.idCategoria) {
+          <div class="table-row category-row">
+            <span><strong>{{ categoria.nombre }}</strong></span>
+            <span>{{ categoria.descripcion }}</span>
+            <span>{{ categoria.activo ? 'Activa' : 'Inactiva' }}</span>
+            <span class="actions">
+              <button class="ghost-action" type="button" (click)="editar(categoria)">Editar</button>
+              <button class="ghost-action danger" type="button" (click)="eliminar(categoria)">Eliminar</button>
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -2,79 +2,194 @@
   <div class="admin-hero">
     <div>
       <p class="admin-eyebrow mb-2">Panel interno</p>
-      <h1 class="admin-title mb-3">Admin Blazing</h1>
+      <h1 class="admin-title mb-3">Productos</h1>
       <p class="admin-copy mb-0">
-        Entrada reservada para gestionar inventario, productos, categorias y futuras operaciones administrativas.
+        Busqueda, mantenimiento del catalogo, imagenes y variantes SKU con inventario.
       </p>
     </div>
 
     <div class="admin-status">
-      <span>Ruta</span>
-      <strong>/admin</strong>
+      <span>Stock total</span>
+      <strong>{{ totalStock() }}</strong>
     </div>
   </div>
 
   <div class="admin-layout">
     <aside class="admin-menu" aria-label="Menu administrativo">
-      <a class="menu-link active" routerLink="/admin">
-        Productos
-      </a>
-      <a class="menu-link" routerLink="/admin/categorias">
-        Categorias
-      </a>
-      <span class="menu-link disabled">Marcas</span>
-      <span class="menu-link disabled">Inventario</span>
-      <span class="menu-link disabled">Reportes</span>
+      <a class="menu-link active" routerLink="/admin/productos">Productos</a>
+      <a class="menu-link" routerLink="/admin/categorias">Categorias</a>
+      <a class="menu-link" routerLink="/admin/marcas">Marcas</a>
+      <a class="menu-link" routerLink="/admin/configuracion">Empresa y parametros</a>
+      <a class="menu-link" routerLink="/admin/reportes">Reportes PDF</a>
     </aside>
 
     <div class="admin-panel">
       <div class="panel-heading">
-        <span>Productos</span>
-        <button class="ghost-action" type="button">
-          Nuevo producto
-        </button>
+        <span>Buscador con tres criterios o mas</span>
+        <button class="ghost-action" type="button" (click)="nuevoProducto()">Nuevo producto</button>
       </div>
 
-      <div class="admin-grid">
-        <article class="admin-card">
-          <span>01</span>
-          <h2>Catalogo interno</h2>
-          <p>Listar, buscar, crear y editar productos cuando el backend este listo.</p>
-        </article>
+      <form class="admin-form admin-form-grid" [formGroup]="filtrosForm" (ngSubmit)="buscar()">
+        <input class="admin-control" type="search" placeholder="Nombre del producto" formControlName="nombre">
+        <select class="admin-control" formControlName="idCategoria">
+          <option [ngValue]="null">Categoria</option>
+          @for (categoria of catalogos()?.categorias ?? []; track categoria.idCategoria) {
+            <option [ngValue]="categoria.idCategoria">{{ categoria.nombre }}</option>
+          }
+        </select>
+        <select class="admin-control" formControlName="idMarca">
+          <option [ngValue]="null">Marca</option>
+          @for (marca of catalogos()?.marcas ?? []; track marca.idMarca) {
+            <option [ngValue]="marca.idMarca">{{ marca.nombre }}</option>
+          }
+        </select>
+        <select class="admin-control" formControlName="idTalla">
+          <option [ngValue]="null">Talla</option>
+          @for (talla of catalogos()?.tallas ?? []; track talla.idTalla) {
+            <option [ngValue]="talla.idTalla">{{ talla.nombre }}</option>
+          }
+        </select>
+        <select class="admin-control" formControlName="idColor">
+          <option [ngValue]="null">Color</option>
+          @for (color of catalogos()?.colores ?? []; track color.idColor) {
+            <option [ngValue]="color.idColor">{{ color.nombre }}</option>
+          }
+        </select>
+        <button class="admin-button" type="submit">Buscar</button>
+      </form>
 
-        <article class="admin-card">
-          <span>02</span>
-          <h2>Items SKU</h2>
-          <p>Crear variantes vendibles por talla, color, precio y stock disponible.</p>
-        </article>
+      @if (mensaje()) {
+        <p class="admin-message" [class.admin-message--success]="mensajeTipo() === 'success'" [class.admin-message--error]="mensajeTipo() === 'error'">{{ mensaje() }}</p>
+      }
 
-        <article class="admin-card">
-          <span>03</span>
-          <h2>Imagenes</h2>
-          <p>Reservado para subir imagenes y ordenar fotografia del producto.</p>
-        </article>
-      </div>
+      <div class="admin-split">
+        <div class="admin-table">
+          <div class="table-row table-head product-row">
+            <span>Imagen</span>
+            <span>Producto</span>
+            <span>Inventario</span>
+            <span>Acciones</span>
+          </div>
 
-      <div class="admin-table">
-        <div class="table-row table-head">
-          <span>Modulo</span>
-          <span>Estado</span>
-          <span>Fuente futura</span>
+          @if (cargando()) {
+            <p class="admin-message">Cargando productos.</p>
+          } @else {
+            @for (producto of productos(); track producto.idProducto) {
+              <div class="table-row product-row">
+                <span>
+                  <img class="product-thumb" [src]="imagenProducto(producto)" [alt]="producto.nombre">
+                </span>
+                <span>
+                  <strong>{{ producto.nombre }}</strong>
+                  <small>{{ producto.marca.nombre }} - {{ producto.categorias[0]?.nombre || 'Sin categoria' }}</small>
+                </span>
+                <span>
+                  <strong>{{ producto.stockTotal }} unidades</strong>
+                  <small>{{ producto.items.length }} SKU registrados</small>
+                </span>
+                <span class="actions">
+                  <button class="ghost-action" type="button" (click)="editar(producto)">Editar</button>
+                  <button class="ghost-action danger" type="button" (click)="eliminarProducto(producto)">Eliminar</button>
+                </span>
+              </div>
+            } @empty {
+              <p class="admin-message">No hay productos para los criterios seleccionados.</p>
+            }
+          }
         </div>
-        <div class="table-row">
-          <span>Productos</span>
-          <span>Mock visual</span>
-          <span>Spring Boot + SQL Server</span>
-        </div>
-        <div class="table-row">
-          <span>Inventario</span>
-          <span>Pendiente</span>
-          <span>ProductoItem</span>
-        </div>
-        <div class="table-row">
-          <span>Seguridad</span>
-          <span>Pendiente</span>
-          <span>Roles</span>
+
+        <div class="admin-editor">
+          <div class="panel-heading compact">
+            <span>{{ seleccionado() ? 'Editar producto' : 'Crear producto' }}</span>
+          </div>
+
+          <form class="admin-form" [formGroup]="productoForm" (ngSubmit)="guardarProducto()">
+            <input class="admin-control" type="text" placeholder="Nombre" formControlName="nombre">
+            <textarea class="admin-control" rows="3" placeholder="Descripcion" formControlName="descripcion"></textarea>
+            <input class="admin-control" type="text" placeholder="Temporada" formControlName="temporada">
+            <input class="admin-control" type="number" placeholder="Precio base" formControlName="precioBase">
+            <select class="admin-control" formControlName="idMarca">
+              <option [ngValue]="null">Marca</option>
+              @for (marca of catalogos()?.marcas ?? []; track marca.idMarca) {
+                <option [ngValue]="marca.idMarca">{{ marca.nombre }}</option>
+              }
+            </select>
+            <select class="admin-control" formControlName="idCategoria">
+              <option [ngValue]="null">Categoria</option>
+              @for (categoria of catalogos()?.categorias ?? []; track categoria.idCategoria) {
+                <option [ngValue]="categoria.idCategoria">{{ categoria.nombre }}</option>
+              }
+            </select>
+            <select class="admin-control" formControlName="idCondicion">
+              <option [ngValue]="null">Condicion</option>
+              @for (condicion of catalogos()?.condiciones ?? []; track condicion.idCondicion) {
+                <option [ngValue]="condicion.idCondicion">{{ condicion.nombre }}</option>
+              }
+            </select>
+            <select class="admin-control" formControlName="idGenero">
+              <option [ngValue]="null">Genero</option>
+              @for (genero of catalogos()?.generos ?? []; track genero.idGenero) {
+                <option [ngValue]="genero.idGenero">{{ genero.nombre }}</option>
+              }
+            </select>
+            <label class="admin-check">
+              <input type="checkbox" formControlName="aplicaImpuesto">
+              Aplica impuesto de ventas
+            </label>
+            <button class="admin-button" type="submit" [disabled]="guardando()">Guardar producto</button>
+          </form>
+
+          <div class="admin-subpanel">
+            <span class="section-label">Imagen del producto</span>
+            <form class="admin-form" [formGroup]="imagenForm" (ngSubmit)="guardarImagen()">
+              <input class="admin-control" type="url" placeholder="URL de imagen" formControlName="urlImagen">
+              <label class="admin-check">
+                <input type="checkbox" formControlName="principal">
+                Imagen principal
+              </label>
+              <button class="admin-button" type="submit" [disabled]="!seleccionado() || guardando()">Agregar imagen</button>
+            </form>
+          </div>
+
+          <div class="admin-subpanel">
+            <span class="section-label">SKU e inventario</span>
+            @if (seleccionado()?.items?.length) {
+              <div class="sku-list">
+                @for (item of seleccionado()?.items ?? []; track item.idProductoItem) {
+                  <button class="sku-row" type="button" (click)="editarItem(item)">
+                    <span>{{ item.sku }}</span>
+                    <strong>{{ item.stock }} u.</strong>
+                    <small>{{ item.talla.nombre }} / {{ item.color.nombre }}</small>
+                  </button>
+                }
+              </div>
+            }
+            <form class="admin-form admin-form-grid two" [formGroup]="itemForm" (ngSubmit)="guardarItem()">
+              <input class="admin-control" type="text" placeholder="SKU" formControlName="sku">
+              <input class="admin-control" type="number" placeholder="Stock" formControlName="stock">
+              <input class="admin-control" type="number" placeholder="Precio venta" formControlName="precioVenta">
+              <input class="admin-control" type="number" placeholder="Costo compra" formControlName="costoCompra">
+              <select class="admin-control" formControlName="idTalla">
+                <option [ngValue]="null">Talla</option>
+                @for (talla of catalogos()?.tallas ?? []; track talla.idTalla) {
+                  <option [ngValue]="talla.idTalla">{{ talla.nombre }}</option>
+                }
+              </select>
+              <select class="admin-control" formControlName="idColor">
+                <option [ngValue]="null">Color</option>
+                @for (color of catalogos()?.colores ?? []; track color.idColor) {
+                  <option [ngValue]="color.idColor">{{ color.nombre }}</option>
+                }
+              </select>
+              <label class="admin-check">
+                <input type="checkbox" formControlName="autenticado">
+                Autenticado
+              </label>
+              <button class="admin-button" type="submit" [disabled]="!seleccionado() || guardando()">
+                {{ itemSeleccionado() ? 'Actualizar SKU' : 'Guardar SKU' }}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>

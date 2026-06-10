@@ -10,6 +10,9 @@ import { Checkout } from './pages/checkout/checkout';
 
 import { AdminProductos } from './pages/admin/admin-productos/admin-productos';
 import { AdminCategorias } from './pages/admin/admin-categorias/admin-categorias';
+import { AdminMarcas } from './pages/admin/admin-marcas/admin-marcas';
+import { AdminConfiguracion } from './pages/admin/admin-configuracion/admin-configuracion';
+import { AdminReportes } from './pages/admin/admin-reportes/admin-reportes';
 import { adminAuthGuard } from './services/admin-auth.guard';
 
 export const routes: Routes = [
@@ -23,5 +26,8 @@ export const routes: Routes = [
   { path: 'admin', component: AdminProductos, canActivate: [adminAuthGuard] },
   { path: 'admin/productos', component: AdminProductos, canActivate: [adminAuthGuard] },
   { path: 'admin/categorias', component: AdminCategorias, canActivate: [adminAuthGuard] },
+  { path: 'admin/marcas', component: AdminMarcas, canActivate: [adminAuthGuard] },
+  { path: 'admin/configuracion', component: AdminConfiguracion, canActivate: [adminAuthGuard] },
+  { path: 'admin/reportes', component: AdminReportes, canActivate: [adminAuthGuard] },
   { path: '**', redirectTo: '' }
 ];
