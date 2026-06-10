@@ -14,24 +14,38 @@
     </div>
   </div>
 
-  @if (hayItems()) {
+  @if (cargando()) {
+    <div class="empty-cart">
+      <p class="cart-eyebrow mb-2">Cargando</p>
+      <h2>Consultando carrito</h2>
+    </div>
+  } @else if (mensajeError()) {
+    <div class="empty-cart">
+      <p class="cart-eyebrow mb-2">Error</p>
+      <h2>{{ mensajeError() }}</h2>
+      <a class="btn btn-light" routerLink="/catalogo">
+        Volver al catalogo
+      </a>
+    </div>
+  } @else if (hayItems()) {
     <div class="cart-layout">
       <div class="cart-lines" aria-label="Items del carrito">
         <div class="cart-lines-header">
           <span>ProductoItem</span>
-          <button class="clear-button" type="button" (click)="limpiarCarrito()">
-            Vaciar carrito
-          </button>
         </div>
 
-        @for (item of items(); track item.productoItem.idProductoItem) {
+        @for (item of items(); track item.idCarritoItem) {
           <article class="cart-item">
-            <div class="item-media blazing-placeholder" aria-hidden="true"></div>
+            <div class="item-media blazing-placeholder" aria-hidden="true">
+              @if (item.imagenUrl) {
+                <img [src]="item.imagenUrl" [alt]="nombreItem(item)">
+              }
+            </div>
 
             <div class="item-main">
               <div>
                 <p class="item-sku mb-2">{{ item.productoItem.sku }}</p>
-                <h2 class="item-title mb-0">Producto item #{{ item.productoItem.idProductoItem }}</h2>
+                <h2 class="item-title mb-0">{{ nombreItem(item) }}</h2>
               </div>
 
               <div class="item-meta">
@@ -74,7 +88,7 @@
               class="remove-button"
               type="button"
               aria-label="Eliminar item"
-              (click)="eliminarItem(item.productoItem.idProductoItem)"
+              (click)="eliminarItem(item.idCarritoItem)"
             >
               Eliminar
             </button>
@@ -92,9 +106,15 @@
             <dd>{{ formatoPrecio(subtotal()) }}</dd>
           </div>
           <div>
-            <dt>Impuesto 13%</dt>
+            <dt>Impuesto</dt>
             <dd>{{ formatoPrecio(impuesto()) }}</dd>
           </div>
+          @if (costoEnvio() > 0) {
+            <div>
+              <dt>Envio</dt>
+              <dd>{{ formatoPrecio(costoEnvio()) }}</dd>
+            </div>
+          }
           <div class="summary-total">
             <dt>Total</dt>
             <dd>{{ formatoPrecio(total()) }}</dd>

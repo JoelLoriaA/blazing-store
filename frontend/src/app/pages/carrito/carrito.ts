@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 
 import { CarritoItem } from '../../core/models/carrito-item.model';
-import { CarritoService } from '../../services/carrito';
+import { CarritoResumen, CarritoService } from '../../services/carrito';
 
 @Component({
   selector: 'app-carrito',
@@ -14,42 +14,67 @@ import { CarritoService } from '../../services/carrito';
 export class Carrito {
   private readonly carritoService = inject(CarritoService);
 
-  protected readonly items = signal<CarritoItem[]>(this.carritoService.obtenerItems());
+  protected readonly carrito = signal<CarritoResumen>({
+    items: [],
+    direcciones: [],
+    subtotal: 0,
+    impuesto: 0,
+    costoEnvio: 0,
+    total: 0,
+  });
+  protected readonly cargando = signal(true);
+  protected readonly mensajeError = signal('');
+
+  protected readonly items = computed(() => this.carrito().items);
 
   protected readonly hayItems = computed(() => this.items().length > 0);
 
-  protected readonly subtotal = computed(() =>
-    this.items().reduce((total, item) => total + item.subtotal, 0)
-  );
+  protected readonly subtotal = computed(() => this.carrito().subtotal);
 
-  protected readonly impuesto = computed(() => Math.round(this.subtotal() * 0.13));
+  protected readonly impuesto = computed(() => this.carrito().impuesto);
 
-  protected readonly total = computed(() => this.subtotal() + this.impuesto());
+  protected readonly costoEnvio = computed(() => this.carrito().costoEnvio);
+
+  protected readonly total = computed(() => this.carrito().total);
+
+  constructor() {
+    this.cargarCarrito();
+  }
 
   protected incrementar(item: CarritoItem): void {
     this.carritoService.actualizarCantidad(
-      item.productoItem.idProductoItem,
+      item.idCarritoItem,
       item.cantidad + 1
-    );
-    this.refrescarItems();
+    ).subscribe({
+      next: (carrito) => this.carrito.set(carrito),
+      error: () => this.mensajeError.set('No pudimos actualizar la cantidad.'),
+    });
   }
 
   protected decrementar(item: CarritoItem): void {
+    if (item.cantidad <= 1) {
+      this.eliminarItem(item.idCarritoItem);
+      return;
+    }
+
     this.carritoService.actualizarCantidad(
-      item.productoItem.idProductoItem,
+      item.idCarritoItem,
       item.cantidad - 1
-    );
-    this.refrescarItems();
+    ).subscribe({
+      next: (carrito) => this.carrito.set(carrito),
+      error: () => this.mensajeError.set('No pudimos actualizar la cantidad.'),
+    });
   }
 
-  protected eliminarItem(idProductoItem: number): void {
-    this.carritoService.eliminarItem(idProductoItem);
-    this.refrescarItems();
+  protected eliminarItem(idCarritoItem: number): void {
+    this.carritoService.eliminarItem(idCarritoItem).subscribe({
+      next: (carrito) => this.carrito.set(carrito),
+      error: () => this.mensajeError.set('No pudimos eliminar el item.'),
+    });
   }
 
-  protected limpiarCarrito(): void {
-    this.carritoService.limpiarCarrito();
-    this.refrescarItems();
+  protected nombreItem(item: CarritoItem): string {
+    return item.nombreProducto || `Producto item #${item.productoItem.idProductoItem}`;
   }
 
   protected formatoPrecio(precio: number): string {
@@ -60,7 +85,19 @@ export class Carrito {
     }).format(precio);
   }
 
-  private refrescarItems(): void {
-    this.items.set(this.carritoService.obtenerItems());
+  private cargarCarrito(): void {
+    this.cargando.set(true);
+    this.mensajeError.set('');
+
+    this.carritoService.obtenerCarrito().subscribe({
+      next: (carrito) => {
+        this.carrito.set(carrito);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.cargando.set(false);
+        this.mensajeError.set('No pudimos cargar el carrito.');
+      },
+    });
   }
 }

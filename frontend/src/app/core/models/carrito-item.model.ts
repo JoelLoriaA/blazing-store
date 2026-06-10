@@ -5,4 +5,6 @@ export interface CarritoItem {
   productoItem: ProductoItem;
   cantidad: number;
   subtotal: number;
+  nombreProducto?: string;
+  imagenUrl?: string;
 }

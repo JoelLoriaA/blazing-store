@@ -22,13 +22,13 @@ export const API_ENDPOINTS = {
   carrito: {
     obtener: '/carrito',
     agregar: '/carrito/agregar',
-    actualizar: '/carrito/actualizar',
-    eliminar: (id: number) => `/carrito/${id}`
+    actualizar: (id: number) => `/carrito/items/${id}`,
+    eliminar: (id: number) => `/carrito/items/${id}`
   },
 
   ordenes: {
     listar: '/ordenes',
-    checkout: '/ordenes/checkout'
+    checkout: '/checkout'
   },
 
   admin: {

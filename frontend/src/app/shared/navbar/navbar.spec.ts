@@ -5,9 +5,7 @@ import { Component } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { API_BASE_URL } from '../../core/services/api-config';
-import { MOCK_PRODUCTOS } from '../../core/mocks/productos.mock';
 import { Auth } from '../../services/auth';
-import { CarritoService } from '../../services/carrito';
 import { Navbar } from './navbar';
 
 @Component({
@@ -57,9 +55,8 @@ describe('Navbar', () => {
     expect(host.querySelector('.navbar-brand')?.textContent?.trim()).toBe('');
   });
 
-  it('clears the session cart when closing a client session', async () => {
+  it('clears the client session when closing a client session', async () => {
     const auth = TestBed.inject(Auth);
-    const carritoService = TestBed.inject(CarritoService);
 
     auth.iniciarSesionCliente('cliente@example.com', 'example-client-password').subscribe();
     httpTesting.expectOne(`${API_BASE_URL}/auth/login`).flush({
@@ -68,7 +65,6 @@ describe('Navbar', () => {
       nombre: 'Cliente Prueba',
       rol: 'ROLE_CLIENTE',
     });
-    carritoService.agregarItem(MOCK_PRODUCTOS[0].items[0], 1);
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -79,6 +75,5 @@ describe('Navbar', () => {
     await fixture.whenStable();
 
     expect(auth.clienteAutenticado()).toBe(false);
-    expect(carritoService.obtenerItems().length).toBe(0);
   });
 });

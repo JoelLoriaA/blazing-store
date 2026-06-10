@@ -5,7 +5,6 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of } from 'rxjs';
 
 import { API_BASE_URL } from '../../core/services/api-config';
-import { CarritoService } from '../../services/carrito';
 import { Auth } from '../../services/auth';
 import { ProductoDetalle } from './producto-detalle';
 
@@ -30,7 +29,6 @@ describe('ProductoDetalle', () => {
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ProductoDetalle);
-    TestBed.inject(CarritoService).limpiarCarrito();
     fixture.detectChanges();
 
     const httpTesting = TestBed.inject(HttpTestingController);
@@ -81,9 +79,8 @@ describe('ProductoDetalle', () => {
     expect(button.disabled).toBe(true);
   });
 
-  it('adds the selected product item to the cart', async () => {
+  it('adds the selected product item through the backend cart', async () => {
     const fixture = await setup('1');
-    const carritoService = TestBed.inject(CarritoService);
     const httpTesting = TestBed.inject(HttpTestingController);
 
     TestBed.inject(Auth).iniciarSesionCliente('cliente@example.com', 'example-client-password').subscribe();
@@ -101,22 +98,23 @@ describe('ProductoDetalle', () => {
 
     const button = fixture.nativeElement.querySelector('[data-testid="agregar-carrito"]') as HTMLButtonElement;
     button.click();
+
+    const agregarRequest = httpTesting.expectOne(`${API_BASE_URL}/carrito/agregar`);
+    expect(agregarRequest.request.method).toBe('POST');
+    expect(agregarRequest.request.body).toEqual({ idProductoItem: 101, cantidad: 1 });
+    agregarRequest.flush({ items: [] });
+
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const items = carritoService.obtenerItems();
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(items.length).toBe(1);
-    expect(items[0].productoItem.idProductoItem).toBe(101);
-    expect(items[0].cantidad).toBe(1);
     expect(host.textContent).toContain('BLZ-DLP-BN-US8 agregado al carrito');
     httpTesting.verify();
   });
 
   it('shows a login dialog before adding to cart without a client session', async () => {
     const fixture = await setup('1');
-    const carritoService = TestBed.inject(CarritoService);
 
     selectValue(fixture, 'talla', 'US 8');
     selectValue(fixture, 'color', 'Blanco/Negro');
@@ -132,7 +130,6 @@ describe('ProductoDetalle', () => {
 
     expect(host.textContent).toContain('Inicia sesion');
     expect(host.textContent).toContain('Crear cuenta nueva');
-    expect(carritoService.obtenerItems().length).toBe(0);
   });
 
   it('shows a friendly message when the product does not exist', async () => {

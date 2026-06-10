@@ -1,1 +1,130 @@
-<p>checkout works!</p>
+<section class="checkout-page">
+  <div class="checkout-hero">
+    <div>
+      <p class="checkout-eyebrow mb-2">Compra en linea</p>
+      <h1 class="checkout-title mb-3">Checkout</h1>
+      <p class="checkout-copy mb-0">
+        Confirma el carrito backend y selecciona una direccion registrada para crear la compra.
+      </p>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="checkout-empty">
+      <p class="checkout-eyebrow mb-2">Cargando</p>
+      <h2>Consultando carrito</h2>
+    </div>
+  } @else if (ordenResultado(); as orden) {
+    <div class="checkout-result">
+      <p class="checkout-eyebrow mb-2">Compra registrada</p>
+      <h2>Orden #{{ orden.idOrden }}</h2>
+      <dl>
+        <div>
+          <dt>Estado</dt>
+          <dd>{{ orden.estado || 'Registrada' }}</dd>
+        </div>
+        <div>
+          <dt>Total</dt>
+          <dd>{{ formatoPrecio(orden.total || carrito().total) }}</dd>
+        </div>
+      </dl>
+      <a class="btn btn-light" routerLink="/catalogo">Volver al catalogo</a>
+    </div>
+  } @else if (hayItems() && !hayDirecciones()) {
+    <div class="checkout-empty">
+      <p class="checkout-eyebrow mb-2">Direccion requerida</p>
+      <h2>No hay direcciones registradas.</h2>
+      <p>
+        Solicitar backend endpoint para crear direcciones o registrar una direccion en BD.
+      </p>
+    </div>
+  } @else if (hayItems()) {
+    <div class="checkout-layout">
+      <div class="checkout-panel">
+        <div class="panel-heading">
+          <span>Direccion de envio</span>
+        </div>
+
+        <form [formGroup]="checkoutForm" (ngSubmit)="confirmarCompra()" aria-label="Formulario checkout">
+          <div class="form-field">
+            <label class="form-label" for="idDireccion">Direccion registrada</label>
+            <select
+              id="idDireccion"
+              class="form-select checkout-control"
+              formControlName="idDireccion"
+              data-testid="checkout-id-direccion"
+            >
+              @for (direccion of direcciones(); track direccion.idDireccion) {
+                <option [ngValue]="direccion.idDireccion">
+                  {{ textoDireccion(direccion) }}
+                </option>
+              }
+            </select>
+            <p class="field-help">
+              El checkout enviara el idDireccion de la direccion seleccionada.
+            </p>
+          </div>
+
+          @if (mensaje()) {
+            <p class="checkout-message">{{ mensaje() }}</p>
+          }
+
+          <button
+            class="btn btn-light checkout-button"
+            type="submit"
+            [disabled]="procesando()"
+          >
+            {{ procesando() ? 'Procesando' : 'Confirmar compra' }}
+          </button>
+        </form>
+      </div>
+
+      <aside class="checkout-summary" aria-label="Resumen de compra">
+        <p class="checkout-eyebrow mb-2">Resumen</p>
+        <h2>Total del carrito</h2>
+
+        <div class="checkout-lines">
+          @for (item of items(); track item.idCarritoItem) {
+            <article class="checkout-line">
+              <div>
+                <span>{{ item.productoItem.sku }}</span>
+                <strong>{{ nombreItem(item) }}</strong>
+              </div>
+              <div>
+                <span>x{{ item.cantidad }}</span>
+                <strong>{{ formatoPrecio(item.subtotal) }}</strong>
+              </div>
+            </article>
+          }
+        </div>
+
+        <dl class="summary-list">
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{{ formatoPrecio(carrito().subtotal) }}</dd>
+          </div>
+          <div>
+            <dt>Impuesto</dt>
+            <dd>{{ formatoPrecio(carrito().impuesto) }}</dd>
+          </div>
+          @if (carrito().costoEnvio > 0) {
+            <div>
+              <dt>Envio</dt>
+              <dd>{{ formatoPrecio(carrito().costoEnvio) }}</dd>
+            </div>
+          }
+          <div class="summary-total">
+            <dt>Total</dt>
+            <dd>{{ formatoPrecio(carrito().total) }}</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  } @else {
+    <div class="checkout-empty">
+      <p class="checkout-eyebrow mb-2">Sin items</p>
+      <h2>No hay productos para checkout</h2>
+      <a class="btn btn-light" routerLink="/catalogo">Ver catalogo</a>
+    </div>
+  }
+</section>

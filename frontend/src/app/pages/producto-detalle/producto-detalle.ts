@@ -171,10 +171,13 @@ export class ProductoDetalle {
       return;
     }
 
-    this.carritoService.agregarItem(variante, 1);
-    this.mensajeCarrito.set(`${variante.sku} agregado al carrito`);
-
-    window.setTimeout(() => this.mensajeCarrito.set(''), 2600);
+    this.carritoService.agregarItem(variante.idProductoItem, 1).subscribe({
+      next: () => {
+        this.mensajeCarrito.set(`${variante.sku} agregado al carrito`);
+        window.setTimeout(() => this.mensajeCarrito.set(''), 2600);
+      },
+      error: () => this.mensajeCarrito.set('No pudimos agregar el producto al carrito.'),
+    });
   }
 
   protected iniciarSesionRapida(): void {

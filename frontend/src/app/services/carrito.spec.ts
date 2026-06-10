@@ -1,75 +1,128 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { MOCK_PRODUCTOS } from '../core/mocks/productos.mock';
-import { ProductoItem } from '../core/models/producto-item.model';
+import { API_BASE_URL } from '../core/services/api-config';
 import { CarritoService } from './carrito';
 
 describe('CarritoService', () => {
   let service: CarritoService;
-  let item: ProductoItem;
+  let httpTesting: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+
     service = TestBed.inject(CarritoService);
-    service.limpiarCarrito();
-    item = MOCK_PRODUCTOS[0].items[0];
+    httpTesting = TestBed.inject(HttpTestingController);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  afterEach(() => {
+    httpTesting.verify();
   });
 
-  it('adds a product item as a cart line', () => {
-    service.agregarItem(item, 1);
+  it('loads the cart from the backend', () => {
+    service.obtenerCarrito().subscribe((carrito) => {
+      expect(carrito.items.length).toBe(1);
+      expect(carrito.items[0].idCarritoItem).toBe(501);
+      expect(carrito.direcciones[0].idDireccion).toBe(7);
+      expect(carrito.total).toBe(100570);
+    });
 
-    const items = service.obtenerItems();
-
-    expect(items.length).toBe(1);
-    expect(items[0].productoItem.idProductoItem).toBe(item.idProductoItem);
-    expect(items[0].cantidad).toBe(1);
-    expect(items[0].subtotal).toBe(item.precio);
+    httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito());
   });
 
-  it('increases quantity without duplicating an existing product item', () => {
-    service.agregarItem(item, 1);
-    service.agregarItem(item, 1);
+  it('adds a product item through the backend cart endpoint', () => {
+    service.agregarItem(101, 2).subscribe((carrito) => {
+      expect(carrito.items[0].cantidad).toBe(2);
+    });
 
-    const items = service.obtenerItems();
-
-    expect(items.length).toBe(1);
-    expect(items[0].cantidad).toBe(2);
+    const request = httpTesting.expectOne(`${API_BASE_URL}/carrito/agregar`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ idProductoItem: 101, cantidad: 2 });
+    request.flush(backendCarrito({ cantidad: 2 }));
   });
 
-  it('does not allow adding more than available stock', () => {
-    service.agregarItem(item, item.stock + 3);
+  it('updates a cart item quantity through the backend', () => {
+    service.actualizarCantidad(501, 3).subscribe((carrito) => {
+      expect(carrito.items[0].cantidad).toBe(3);
+    });
 
-    expect(service.obtenerItems()[0].cantidad).toBe(item.stock);
+    const request = httpTesting.expectOne(`${API_BASE_URL}/carrito/items/501`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ cantidad: 3 });
+    request.flush({ mensaje: 'Cantidad actualizada' });
+
+    httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito({ cantidad: 3 }));
   });
 
-  it('updates quantity within stock and removes when quantity is zero', () => {
-    service.agregarItem(item, 1);
-    service.actualizarCantidad(item.idProductoItem, 2);
+  it('deletes a cart item through the backend', () => {
+    service.eliminarItem(501).subscribe((carrito) => {
+      expect(carrito.items.length).toBe(0);
+    });
 
-    expect(service.obtenerItems()[0].cantidad).toBe(2);
+    const request = httpTesting.expectOne(`${API_BASE_URL}/carrito/items/501`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush({ mensaje: 'Item eliminado del carrito' });
 
-    service.actualizarCantidad(item.idProductoItem, 0);
-
-    expect(service.obtenerItems().length).toBe(0);
+    httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito({ empty: true }));
   });
 
-  it('removes one product item line', () => {
-    service.agregarItem(item, 1);
+  it('submits checkout with the selected address id', () => {
+    service.checkout(7).subscribe((orden) => {
+      expect(orden.idOrden).toBe(9001);
+      expect(orden.total).toBe(100570);
+    });
 
-    service.eliminarItem(item.idProductoItem);
-
-    expect(service.obtenerItems().length).toBe(0);
+    const request = httpTesting.expectOne(`${API_BASE_URL}/checkout`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ idDireccion: 7 });
+    request.flush({
+      idOrden: 9001,
+      total: 100570,
+      estado: 'Pagada',
+      fechaCreacion: '2026-06-10T00:00:00',
+    });
   });
 
-  it('calculates subtotal, tax and total', () => {
-    service.agregarItem(item, 2);
+  function backendCarrito(overrides: Record<string, unknown> = {}): any {
+    const cantidad = Number(overrides['cantidad'] ?? 1);
 
-    expect(service.calcularSubtotal()).toBe(item.precio * 2);
-    expect(service.calcularImpuesto()).toBe(Math.round(item.precio * 2 * 0.13));
-    expect(service.calcularTotal()).toBe(service.calcularSubtotal() + service.calcularImpuesto());
-  });
+    return {
+      detalles: overrides['empty'] ? [] : [{
+        idCarritoDetalle: 501,
+        cantidad,
+        subtotal: 89000 * cantidad,
+        precioUnitario: 89000,
+        productoItem: {
+          idProductoItem: 101,
+          sku: 'BLZ-DLP-BN-US8',
+          talla: { idTalla: 1, nombre: 'US 8', descripcion: '', activo: true },
+          color: { idColor: 1, nombre: 'Blanco/Negro', codigoHex: '#000000', activo: true },
+          precioVenta: 89000,
+          stock: 4,
+          activo: true,
+        },
+      }],
+      carrito: {
+        cliente: {
+          direcciones: [{
+            idDireccion: 7,
+            provincia: 'San Jose',
+            canton: 'Central',
+            distrito: 'Catedral',
+            detalle: 'Avenida 2',
+            principal: true,
+          }],
+        },
+      },
+      subtotal: 89000 * cantidad,
+      impuesto: 11570 * cantidad,
+      total: 100570 * cantidad,
+    };
+  }
 });

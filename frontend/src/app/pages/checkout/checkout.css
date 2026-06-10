@@ -1,0 +1,122 @@
+.checkout-page {
+  padding: 2rem 0 4rem;
+}
+
+.checkout-hero {
+  align-items: end;
+  background: var(--blazing-black);
+  color: var(--blazing-white);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  min-height: 15rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.checkout-eyebrow {
+  color: var(--blazing-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.checkout-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 6rem);
+  line-height: 0.9;
+}
+
+.checkout-copy {
+  max-width: 42rem;
+}
+
+.checkout-layout {
+  align-items: start;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+}
+
+.checkout-panel,
+.checkout-summary,
+.checkout-empty,
+.checkout-result {
+  background: var(--blazing-panel-soft);
+  border: 1px solid var(--blazing-line);
+  padding: 1.5rem;
+}
+
+.panel-heading {
+  border-bottom: 1px solid var(--blazing-line);
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  text-transform: uppercase;
+}
+
+.checkout-control {
+  border-radius: 0;
+  min-height: 3rem;
+}
+
+.field-help,
+.checkout-message {
+  color: var(--blazing-ink-muted);
+  font-size: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.checkout-button {
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.checkout-lines {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.checkout-line,
+.summary-list div,
+.checkout-result dl div {
+  align-items: center;
+  border-bottom: 1px solid var(--blazing-line);
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+}
+
+.checkout-line div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.checkout-line span,
+.summary-list dt,
+.checkout-result dt {
+  color: var(--blazing-ink-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.summary-list {
+  margin: 0;
+}
+
+.summary-list dd,
+.checkout-result dd {
+  margin: 0;
+}
+
+.summary-total {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+}
