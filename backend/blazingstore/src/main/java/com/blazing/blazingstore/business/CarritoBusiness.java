@@ -9,9 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Optional;
 
 @Service
 public class CarritoBusiness {
@@ -32,13 +34,19 @@ public class CarritoBusiness {
 
     @Transactional(readOnly = true)
     public Map<String, Object> obtenerCarrito(Integer idCliente) {
-        Carrito carrito = carritoData.findCarritoActivoByCliente(idCliente)
-            .orElseThrow(() -> new RuntimeException("No hay carrito activo para el cliente: " + idCliente));
+        Optional<Carrito> carritoOpt = carritoData.findCarritoActivoByCliente(idCliente);
 
+        Map<String, Object> resultado = new HashMap<>();
+        if (carritoOpt.isEmpty()) {
+            resultado.put("carrito", null);
+            resultado.put("detalles", Collections.emptyList());
+            return resultado;
+        }
+
+        Carrito carrito = carritoOpt.get();
         List<CarritoDetalle> detalles = carritoDetalleData
             .findByCarrito_IdCarrito(carrito.getIdCarrito());
 
-        Map<String, Object> resultado = new HashMap<>();
         resultado.put("carrito", carrito);
         resultado.put("detalles", detalles);
         return resultado;
