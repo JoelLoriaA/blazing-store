@@ -1,6 +1,8 @@
 package com.blazing.blazingstore.data;
 
 import com.blazing.blazingstore.domain.Producto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,5 +29,6 @@ public interface ProductoData extends JpaRepository<Producto, Integer> {
     );
 
     List<Producto> findByActivoTrue();
+    Page<Producto> findByActivoTrue(Pageable pageable);
     List<Producto> findByMarca_IdMarcaAndActivoTrue(Integer idMarca);
 }

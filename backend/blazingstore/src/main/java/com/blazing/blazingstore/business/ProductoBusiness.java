@@ -44,7 +44,7 @@ public class ProductoBusiness {
 
     @Transactional(readOnly = true)
     public Page<Producto> listarProductos(Pageable pageable) {
-        return productoData.findAll(pageable);
+        return productoData.findByActivoTrue(pageable);
     }
 
     // Requiere mínimo 3 criterios: nombre, idCategoria e idMarca son obligatorios.
