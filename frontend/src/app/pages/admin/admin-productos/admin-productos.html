@@ -89,6 +89,7 @@
                 </span>
                 <span class="actions">
                   <button class="ghost-action" type="button" (click)="editar(producto)">Editar</button>
+                  <a class="ghost-action" [routerLink]="['/producto', producto.idProducto]">Ver como cliente</a>
                   <button class="ghost-action danger" type="button" (click)="eliminarProducto(producto)">Eliminar</button>
                 </span>
               </div>
@@ -141,6 +142,11 @@
 
           <div class="admin-subpanel">
             <span class="section-label">Imagen del producto</span>
+            @if (seleccionado()) {
+              <p class="selection-note">Producto seleccionado: {{ seleccionado()?.nombre }}</p>
+            } @else {
+              <p class="selection-note">Guarde o edite un producto para activar imagenes y SKU.</p>
+            }
             <form class="admin-form" [formGroup]="imagenForm" (ngSubmit)="guardarImagen()">
               <input class="admin-control" type="url" placeholder="URL de imagen" formControlName="urlImagen">
               <label class="admin-check">
@@ -152,7 +158,11 @@
           </div>
 
           <div class="admin-subpanel">
-            <span class="section-label">SKU e inventario</span>
+            <div class="subpanel-heading">
+              <span class="section-label">SKU e inventario</span>
+              <button class="ghost-action" type="button" (click)="generarSku()" [disabled]="!seleccionado()">Generar SKU</button>
+            </div>
+            <p class="selection-note">El backend requiere un SKU unico; puede escribirlo o generarlo desde producto, talla y color.</p>
             @if (seleccionado()?.items?.length) {
               <div class="sku-list">
                 @for (item of seleccionado()?.items ?? []; track item.idProductoItem) {

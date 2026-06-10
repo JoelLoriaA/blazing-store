@@ -139,7 +139,7 @@ export class AdminProductos {
       : this.adminService.crearProducto(dto);
 
     request.subscribe({
-      next: (productos) => this.actualizarLista(productos, 'Producto guardado.'),
+      next: (productos) => this.actualizarLista(productos, 'Producto guardado.', form.nombre),
       error: () => this.finalizarError('No pudimos guardar el producto.'),
     });
   }
@@ -200,6 +200,29 @@ export class AdminProductos {
     });
   }
 
+  protected generarSku(): void {
+    const producto = this.seleccionado();
+    const catalogos = this.catalogos();
+    const idTalla = this.itemForm.controls.idTalla.value;
+    const idColor = this.itemForm.controls.idColor.value;
+    const talla = catalogos?.tallas.find(item => item.idTalla === idTalla);
+    const color = catalogos?.colores.find(item => item.idColor === idColor);
+
+    if (!producto || !talla || !color) {
+      this.mostrarError('Seleccione un producto, talla y color para generar el SKU.');
+      return;
+    }
+
+    const sku = [
+      this.abreviarSku(producto.nombre),
+      this.abreviarSku(producto.marca.nombre),
+      this.slugSku(talla.nombre),
+      this.slugSku(color.nombre),
+    ].filter(Boolean).join('-');
+
+    this.itemForm.controls.sku.setValue(sku);
+  }
+
   protected editarItem(item: AdminProductoItem): void {
     this.itemSeleccionado.set(item);
     this.itemForm.patchValue({
@@ -224,11 +247,28 @@ export class AdminProductos {
     });
   }
 
-  private actualizarLista(productos: AdminProducto[], mensaje: string): void {
+  private actualizarLista(productos: AdminProducto[], mensaje: string, nombrePreferido?: string): void {
     this.productos.set(productos);
     const actual = this.seleccionado();
     if (actual) {
       this.seleccionado.set(productos.find(producto => producto.idProducto === actual.idProducto) ?? null);
+    } else if (nombrePreferido) {
+      const nombreNormalizado = this.normalizarSku(nombrePreferido);
+      const creado = productos.find(producto => this.normalizarSku(producto.nombre) === nombreNormalizado);
+      if (creado) {
+        this.seleccionado.set(creado);
+        this.productoForm.patchValue({
+          nombre: creado.nombre,
+          descripcion: creado.descripcion,
+          temporada: creado.temporada,
+          precioBase: creado.precioBase,
+          aplicaImpuesto: creado.aplicaImpuesto,
+          idMarca: creado.marca.idMarca,
+          idCondicion: creado.condicion?.idCondicion ?? null,
+          idGenero: creado.genero?.idGenero ?? null,
+          idCategoria: creado.categorias[0]?.idCategoria ?? null,
+        });
+      }
     }
     this.guardando.set(false);
     this.mostrarExito(mensaje);
@@ -247,5 +287,23 @@ export class AdminProductos {
   private mostrarError(mensaje: string): void {
     this.mensajeTipo.set('error');
     this.mensaje.set(mensaje);
+  }
+
+  private abreviarSku(valor: string): string {
+    return this.slugSku(valor).split('-')[0]?.slice(0, 3) ?? '';
+  }
+
+  private slugSku(valor: string): string {
+    return this.normalizarSku(valor)
+      .replace(/[^A-Z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  private normalizarSku(valor: string): string {
+    return valor
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .trim();
   }
 }

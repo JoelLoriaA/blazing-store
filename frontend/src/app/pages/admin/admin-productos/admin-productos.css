@@ -285,6 +285,7 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -304,6 +305,13 @@
   padding-top: 1.25rem;
 }
 
+.subpanel-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
 .section-label {
   color: var(--blazing-black);
   display: block;
@@ -312,6 +320,17 @@
   letter-spacing: 0.14em;
   margin-bottom: 0.75rem;
   text-transform: uppercase;
+}
+
+.subpanel-heading .section-label {
+  margin-bottom: 0;
+}
+
+.selection-note {
+  color: var(--blazing-ink-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  margin: 0 0 0.75rem;
 }
 
 .sku-list {
