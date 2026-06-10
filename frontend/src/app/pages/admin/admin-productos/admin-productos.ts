@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -12,6 +13,7 @@ import { AdminItemDto, AdminProducto, AdminProductoDto, AdminProductoItem, Admin
 })
 export class AdminProductos {
   private readonly adminService = inject(AdminService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly productos = signal<AdminProducto[]>([]);
   protected readonly catalogos = signal<AdminCatalogos | null>(null);
@@ -34,7 +36,7 @@ export class AdminProductos {
     nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     descripcion: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     temporada: new FormControl('', { nonNullable: true }),
-    precioBase: new FormControl(0, { nonNullable: true, validators: [Validators.min(1)] }),
+    precioBase: new FormControl(0, { nonNullable: true, validators: [Validators.min(0)] }),
     aplicaImpuesto: new FormControl(true, { nonNullable: true }),
     idMarca: new FormControl<number | null>(null, { validators: [Validators.required] }),
     idCondicion: new FormControl<number | null>(null, { validators: [Validators.required] }),
@@ -64,6 +66,14 @@ export class AdminProductos {
   constructor() {
     this.cargarCatalogos();
     this.buscar();
+
+    this.productoForm.controls.precioBase.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(precioBase => {
+        if (precioBase > 0 && this.itemForm.controls.precioVenta.value === 0) {
+          this.itemForm.controls.precioVenta.setValue(precioBase);
+        }
+      });
   }
 
   protected buscar(): void {
@@ -254,7 +264,11 @@ export class AdminProductos {
       this.seleccionado.set(productos.find(producto => producto.idProducto === actual.idProducto) ?? null);
     } else if (nombrePreferido) {
       const nombreNormalizado = this.normalizarSku(nombrePreferido);
-      const creado = productos.find(producto => this.normalizarSku(producto.nombre) === nombreNormalizado);
+      const porNombre = productos.find(producto => this.normalizarSku(producto.nombre) === nombreNormalizado);
+      const porIdMayor = productos.reduce<AdminProducto | null>(
+        (max, p) => !max || p.idProducto > max.idProducto ? p : max, null
+      );
+      const creado = porNombre ?? porIdMayor;
       if (creado) {
         this.seleccionado.set(creado);
         this.productoForm.patchValue({

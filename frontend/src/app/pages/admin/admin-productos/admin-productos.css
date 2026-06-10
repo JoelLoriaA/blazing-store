@@ -356,6 +356,19 @@
   border-bottom: 0;
 }
 
+.field-group {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field-hint {
+  color: var(--blazing-ink-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .sku-row span,
 .sku-row strong,
 .sku-row small {

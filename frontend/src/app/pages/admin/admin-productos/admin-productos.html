@@ -108,7 +108,7 @@
             <input class="admin-control" type="text" placeholder="Nombre" formControlName="nombre">
             <textarea class="admin-control" rows="3" placeholder="Descripcion" formControlName="descripcion"></textarea>
             <input class="admin-control" type="text" placeholder="Temporada" formControlName="temporada">
-            <input class="admin-control" type="number" placeholder="Precio base" formControlName="precioBase">
+            <input class="admin-control" type="number" placeholder="Precio base (referencia)" formControlName="precioBase">
             <select class="admin-control" formControlName="idMarca">
               <option [ngValue]="null">Marca</option>
               @for (marca of catalogos()?.marcas ?? []; track marca.idMarca) {
@@ -175,10 +175,22 @@
               </div>
             }
             <form class="admin-form admin-form-grid two" [formGroup]="itemForm" (ngSubmit)="guardarItem()">
-              <input class="admin-control" type="text" placeholder="SKU" formControlName="sku">
-              <input class="admin-control" type="number" placeholder="Stock" formControlName="stock">
-              <input class="admin-control" type="number" placeholder="Precio venta" formControlName="precioVenta">
-              <input class="admin-control" type="number" placeholder="Costo compra" formControlName="costoCompra">
+              <div class="field-group">
+                <small class="field-hint">SKU único</small>
+                <input class="admin-control" type="text" placeholder="Ej: AIR-NIK-42-BLK" formControlName="sku">
+              </div>
+              <div class="field-group">
+                <small class="field-hint">Stock disponible</small>
+                <input class="admin-control" type="number" placeholder="0" formControlName="stock">
+              </div>
+              <div class="field-group">
+                <small class="field-hint">Precio de venta (₡)</small>
+                <input class="admin-control" type="number" placeholder="0" formControlName="precioVenta">
+              </div>
+              <div class="field-group">
+                <small class="field-hint">Costo de compra (₡)</small>
+                <input class="admin-control" type="number" placeholder="0" formControlName="costoCompra">
+              </div>
               <select class="admin-control" formControlName="idTalla">
                 <option [ngValue]="null">Talla</option>
                 @for (talla of catalogos()?.tallas ?? []; track talla.idTalla) {

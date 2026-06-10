@@ -102,7 +102,12 @@ describe('ProductoDetalle', () => {
     const agregarRequest = httpTesting.expectOne(`${API_BASE_URL}/carrito/agregar`);
     expect(agregarRequest.request.method).toBe('POST');
     expect(agregarRequest.request.body).toEqual({ idProductoItem: 101, cantidad: 1 });
-    agregarRequest.flush({ items: [] });
+    agregarRequest.flush({ idCarritoDetalle: 1 });
+
+    // agregarItem uses switchMap → triggers GET /carrito after POST
+    const carritoRequest = httpTesting.expectOne(`${API_BASE_URL}/carrito`);
+    expect(carritoRequest.request.method).toBe('GET');
+    carritoRequest.flush({ carrito: null, detalles: [] });
 
     fixture.detectChanges();
     await fixture.whenStable();

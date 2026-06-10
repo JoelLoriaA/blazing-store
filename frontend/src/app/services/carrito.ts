@@ -49,8 +49,7 @@ export class CarritoService {
       apiUrl(API_ENDPOINTS.carrito.agregar),
       { idProductoItem, cantidad }
     ).pipe(
-      map((respuesta) => this.mapearCarrito(respuesta)),
-      tap((carrito) => this.carritoSignal.set(carrito))
+      switchMap(() => this.obtenerCarrito())
     );
   }
 

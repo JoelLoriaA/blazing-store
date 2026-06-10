@@ -41,10 +41,13 @@ describe('CarritoService', () => {
       expect(carrito.items[0].cantidad).toBe(2);
     });
 
-    const request = httpTesting.expectOne(`${API_BASE_URL}/carrito/agregar`);
-    expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ idProductoItem: 101, cantidad: 2 });
-    request.flush(backendCarrito({ cantidad: 2 }));
+    const postRequest = httpTesting.expectOne(`${API_BASE_URL}/carrito/agregar`);
+    expect(postRequest.request.method).toBe('POST');
+    expect(postRequest.request.body).toEqual({ idProductoItem: 101, cantidad: 2 });
+    postRequest.flush({ idCarritoDetalle: 1 });
+
+    // agregarItem uses switchMap → GET /carrito is triggered after the POST
+    httpTesting.expectOne(`${API_BASE_URL}/carrito`).flush(backendCarrito({ cantidad: 2 }));
   });
 
   it('updates a cart item quantity through the backend', () => {
