@@ -14,4 +14,6 @@ public interface DireccionData extends JpaRepository<Direccion, Integer> {
 
     // Pre-selecciona la dirección principal en el checkout
     Optional<Direccion> findByCliente_IdClienteAndPrincipalTrue(Integer idCliente);
+
+    Optional<Direccion> findByIdDireccionAndCliente_IdCliente(Integer idDireccion, Integer idCliente);
 }

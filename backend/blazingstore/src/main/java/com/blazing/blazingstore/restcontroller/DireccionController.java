@@ -47,7 +47,7 @@ public class DireccionController {
     @PreAuthorize("hasRole('CLIENTE')")
     public ResponseEntity<?> editar(@PathVariable Integer id, @RequestBody DireccionDTO dto) {
         try {
-            return ResponseEntity.ok(direccionBusiness.editarDireccion(id, dto));
+            return ResponseEntity.ok(direccionBusiness.editarDireccion(extraerIdCliente(), id, dto));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
@@ -57,7 +57,7 @@ public class DireccionController {
     @PreAuthorize("hasRole('CLIENTE')")
     public ResponseEntity<?> eliminar(@PathVariable Integer id) {
         try {
-            direccionBusiness.eliminarDireccion(id);
+            direccionBusiness.eliminarDireccion(extraerIdCliente(), id);
             return ResponseEntity.ok(Map.of("mensaje", "Dirección eliminada"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));

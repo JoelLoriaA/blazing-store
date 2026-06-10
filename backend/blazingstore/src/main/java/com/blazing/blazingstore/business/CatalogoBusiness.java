@@ -43,7 +43,7 @@ public class CatalogoBusiness {
 
     @Transactional(readOnly = true)
     public List<Marca> listarMarcas() {
-        return marcaData.findAll();
+        return marcaData.findByActivoTrue();
     }
 
     @Transactional(readOnly = true)
@@ -59,14 +59,16 @@ public class CatalogoBusiness {
 
     @Transactional
     public void eliminarMarca(Integer id) {
-        marcaData.deleteById(id);
+        Marca marca = obtenerMarca(id);
+        marca.setActivo(false);
+        marcaData.save(marca);
     }
 
     // ----- Categoria -----
 
     @Transactional(readOnly = true)
     public List<Categoria> listarCategorias() {
-        return categoriaData.findAll();
+        return categoriaData.findByActivoTrue();
     }
 
     @Transactional(readOnly = true)
@@ -82,7 +84,9 @@ public class CatalogoBusiness {
 
     @Transactional
     public void eliminarCategoria(Integer id) {
-        categoriaData.deleteById(id);
+        Categoria categoria = obtenerCategoria(id);
+        categoria.setActivo(false);
+        categoriaData.save(categoria);
     }
 
     // ----- Talla -----

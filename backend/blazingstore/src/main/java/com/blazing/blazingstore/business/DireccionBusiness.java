@@ -37,35 +37,34 @@ public class DireccionBusiness {
     }
 
     @Transactional
-    public Direccion editarDireccion(Integer idDireccion, DireccionDTO dto) {
-        Direccion direccion = direccionData.findById(idDireccion)
-            .orElseThrow(() -> new RuntimeException("Dirección no encontrada: " + idDireccion));
+    public Direccion editarDireccion(Integer idCliente, Integer idDireccion, DireccionDTO dto) {
+        Direccion direccion = direccionData.findByIdDireccionAndCliente_IdCliente(idDireccion, idCliente)
+            .orElseThrow(() -> new RuntimeException(
+                "Direccion no encontrada para el cliente autenticado: " + idDireccion));
         aplicarDtoADireccion(direccion, dto);
         return direccionData.save(direccion);
     }
 
     @Transactional
-    public void eliminarDireccion(Integer idDireccion) {
-        if (!direccionData.existsById(idDireccion)) {
-            throw new RuntimeException("Dirección no encontrada: " + idDireccion);
-        }
-        direccionData.deleteById(idDireccion);
+    public void eliminarDireccion(Integer idCliente, Integer idDireccion) {
+        Direccion direccion = direccionData.findByIdDireccionAndCliente_IdCliente(idDireccion, idCliente)
+            .orElseThrow(() -> new RuntimeException(
+                "Direccion no encontrada para el cliente autenticado: " + idDireccion));
+        direccionData.delete(direccion);
     }
 
-    // Garantiza que solo una dirección sea principal por cliente.
-    // Primero pone todas en false, luego marca la seleccionada como true.
     @Transactional
     public Direccion marcarComoPrincipal(Integer idDireccion, Integer idCliente) {
         List<Direccion> todasDelCliente = direccionData.findByCliente_IdCliente(idCliente);
-
-        todasDelCliente.forEach(d -> d.setPrincipal(false));
-        direccionData.saveAll(todasDelCliente);
 
         Direccion principal = todasDelCliente.stream()
             .filter(d -> d.getIdDireccion().equals(idDireccion))
             .findFirst()
             .orElseThrow(() -> new RuntimeException(
-                "Dirección " + idDireccion + " no pertenece al cliente " + idCliente));
+                "Direccion " + idDireccion + " no pertenece al cliente " + idCliente));
+
+        todasDelCliente.forEach(d -> d.setPrincipal(false));
+        direccionData.saveAll(todasDelCliente);
 
         principal.setPrincipal(true);
         return direccionData.save(principal);
