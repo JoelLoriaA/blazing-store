@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 
 import { CarritoItem } from '../../core/models/carrito-item.model';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { CarritoResumen, CarritoService } from '../../services/carrito';
 
 @Component({
@@ -13,6 +14,7 @@ import { CarritoResumen, CarritoService } from '../../services/carrito';
 })
 export class Carrito {
   private readonly carritoService = inject(CarritoService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly carrito = signal<CarritoResumen>({
     items: [],
@@ -47,7 +49,7 @@ export class Carrito {
       item.cantidad + 1
     ).subscribe({
       next: (carrito) => this.carrito.set(carrito),
-      error: () => this.mensajeError.set('No pudimos actualizar la cantidad.'),
+      error: () => this.mensajeError.set(this.i18n.t('cart.updateError')),
     });
   }
 
@@ -62,14 +64,14 @@ export class Carrito {
       item.cantidad - 1
     ).subscribe({
       next: (carrito) => this.carrito.set(carrito),
-      error: () => this.mensajeError.set('No pudimos actualizar la cantidad.'),
+      error: () => this.mensajeError.set(this.i18n.t('cart.updateError')),
     });
   }
 
   protected eliminarItem(idCarritoItem: number): void {
     this.carritoService.eliminarItem(idCarritoItem).subscribe({
       next: (carrito) => this.carrito.set(carrito),
-      error: () => this.mensajeError.set('No pudimos eliminar el item.'),
+      error: () => this.mensajeError.set(this.i18n.t('cart.deleteError')),
     });
   }
 
@@ -78,11 +80,7 @@ export class Carrito {
   }
 
   protected formatoPrecio(precio: number): string {
-    return new Intl.NumberFormat('es-CR', {
-      style: 'currency',
-      currency: 'CRC',
-      maximumFractionDigits: 0,
-    }).format(precio);
+    return this.i18n.formatoPrecio(precio);
   }
 
   private cargarCarrito(): void {
@@ -96,7 +94,7 @@ export class Carrito {
       },
       error: () => {
         this.cargando.set(false);
-        this.mensajeError.set('No pudimos cargar el carrito.');
+        this.mensajeError.set(this.i18n.t('cart.loadError'));
       },
     });
   }

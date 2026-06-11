@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { Marca } from '../../../core/models/marca.model';
 import { AdminService } from '../../../services/admin';
 
@@ -13,6 +14,7 @@ import { AdminService } from '../../../services/admin';
 })
 export class AdminMarcas {
   private readonly adminService = inject(AdminService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly marcas = signal<Marca[]>([]);
   protected readonly seleccionada = signal<Marca | null>(null);
@@ -42,7 +44,7 @@ export class AdminMarcas {
   protected guardar(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
-      this.mostrarError('Ingrese el nombre de la marca.');
+      this.mostrarError(this.i18n.t('admin.brands.nameRequired'));
       return;
     }
 
@@ -51,9 +53,9 @@ export class AdminMarcas {
       next: (marcas) => {
         this.marcas.set(marcas);
         this.nueva();
-        this.mostrarExito('Marca guardada.');
+        this.mostrarExito(this.i18n.t('admin.brands.saved'));
       },
-      error: () => this.mostrarError('No pudimos guardar la marca.'),
+      error: () => this.mostrarError(this.i18n.t('admin.brands.saveError')),
     });
   }
 
@@ -61,16 +63,16 @@ export class AdminMarcas {
     this.adminService.eliminarMarca(marca.idMarca).subscribe({
       next: (marcas) => {
         this.marcas.set(marcas);
-        this.mostrarExito('Marca eliminada exitosamente.');
+        this.mostrarExito(this.i18n.t('admin.brands.deleted'));
       },
-      error: () => this.mostrarError('No pudimos eliminar la marca.'),
+      error: () => this.mostrarError(this.i18n.t('admin.brands.deleteError')),
     });
   }
 
   private cargar(): void {
     this.adminService.listarMarcas().subscribe({
       next: (marcas) => this.marcas.set(marcas),
-      error: () => this.mostrarError('No pudimos cargar marcas.'),
+      error: () => this.mostrarError(this.i18n.t('admin.brands.loadError')),
     });
   }
 

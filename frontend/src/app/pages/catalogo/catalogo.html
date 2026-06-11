@@ -1,54 +1,54 @@
 <section class="catalog-page">
   <div class="catalog-hero">
     <div>
-      <p class="catalog-eyebrow mb-2">Seleccion urbana</p>
-      <h1 class="catalog-title mb-3">Catalogo Blazing</h1>
+      <p class="catalog-eyebrow mb-2">{{ i18n.t('catalog.eyebrow') }}</p>
+      <h1 class="catalog-title mb-3">{{ i18n.t('catalog.title') }}</h1>
       <p class="catalog-copy mb-0">
-        Explora sneakers, streetwear y piezas premium filtrando por marca, categoria, talla y color.
+        {{ i18n.t('catalog.copy') }}
       </p>
     </div>
 
     <div class="catalog-count">
       <span>{{ productosFiltrados().length }}</span>
-      <strong>productos encontrados</strong>
+      <strong>{{ i18n.t('catalog.count') }}</strong>
     </div>
   </div>
 
   <div class="catalog-layout">
-    <form class="filters-panel" [formGroup]="filtros" aria-label="Filtros de catalogo">
+    <form class="filters-panel" [formGroup]="filtros" [attr.aria-label]="i18n.t('catalog.filters.label')">
       <div class="filters-heading">
-        <span>Filtros</span>
+        <span>{{ i18n.t('catalog.filters.title') }}</span>
         <button
           class="filter-clear"
           type="button"
           data-testid="limpiar-filtros"
           (click)="limpiarFiltros()"
         >
-          Limpiar
+          {{ i18n.t('catalog.filters.clear') }}
         </button>
       </div>
 
       <div class="filter-group">
-        <label class="form-label" for="filtro-texto">Buscar</label>
+        <label class="form-label" for="filtro-texto">{{ i18n.t('catalog.search') }}</label>
         <input
           id="filtro-texto"
           class="form-control filter-control"
           type="search"
           formControlName="texto"
-          placeholder="Nombre o descripcion"
+          [placeholder]="i18n.t('catalog.search.placeholder')"
           data-testid="filtro-texto"
         >
       </div>
 
       <div class="filter-group">
-        <label class="form-label" for="filtro-categoria">Categoria</label>
+        <label class="form-label" for="filtro-categoria">{{ i18n.t('catalog.category') }}</label>
         <select
           id="filtro-categoria"
           class="form-select filter-control"
           formControlName="categoria"
           data-testid="filtro-categoria"
         >
-          <option value="">Todas</option>
+          <option value="">{{ i18n.t('catalog.all.f') }}</option>
           @for (categoria of categorias(); track categoria) {
             <option [value]="categoria">{{ categoria }}</option>
           }
@@ -56,14 +56,14 @@
       </div>
 
       <div class="filter-group">
-        <label class="form-label" for="filtro-marca">Marca</label>
+        <label class="form-label" for="filtro-marca">{{ i18n.t('catalog.brand') }}</label>
         <select
           id="filtro-marca"
           class="form-select filter-control"
           formControlName="marca"
           data-testid="filtro-marca"
         >
-          <option value="">Todas</option>
+          <option value="">{{ i18n.t('catalog.all.f') }}</option>
           @for (marca of marcas(); track marca) {
             <option [value]="marca">{{ marca }}</option>
           }
@@ -71,14 +71,14 @@
       </div>
 
       <div class="filter-group">
-        <label class="form-label" for="filtro-talla">Talla</label>
+        <label class="form-label" for="filtro-talla">{{ i18n.t('catalog.size') }}</label>
         <select
           id="filtro-talla"
           class="form-select filter-control"
           formControlName="talla"
           data-testid="filtro-talla"
         >
-          <option value="">Todas</option>
+          <option value="">{{ i18n.t('catalog.all.f') }}</option>
           @for (talla of tallas(); track talla) {
             <option [value]="talla">{{ talla }}</option>
           }
@@ -86,14 +86,14 @@
       </div>
 
       <div class="filter-group">
-        <label class="form-label" for="filtro-color">Color</label>
+        <label class="form-label" for="filtro-color">{{ i18n.t('catalog.color') }}</label>
         <select
           id="filtro-color"
           class="form-select filter-control"
           formControlName="color"
           data-testid="filtro-color"
         >
-          <option value="">Todos</option>
+          <option value="">{{ i18n.t('catalog.all.m') }}</option>
           @for (color of colores(); track color) {
             <option [value]="color">{{ color }}</option>
           }
@@ -103,8 +103,8 @@
 
     <div class="catalog-results">
       <div class="results-toolbar">
-        <span>Mostrando seleccion actual</span>
-        <span>Vista grilla</span>
+        <span>{{ i18n.t('catalog.toolbar.selection') }}</span>
+        <span>{{ i18n.t('catalog.toolbar.grid') }}</span>
       </div>
 
       @if (productosFiltrados().length > 0) {
@@ -115,13 +115,13 @@
         </div>
       } @else {
         <div class="empty-state text-center">
-          <p class="catalog-eyebrow mb-2">Sin resultados</p>
-          <h2>No encontramos productos</h2>
+          <p class="catalog-eyebrow mb-2">{{ i18n.t('catalog.empty.eyebrow') }}</p>
+          <h2>{{ i18n.t('catalog.empty.title') }}</h2>
           <p>
-            Ajusta los filtros o limpia la busqueda para volver a ver la seleccion Blazing.
+            {{ i18n.t('catalog.empty.copy') }}
           </p>
           <button class="btn btn-light empty-action" type="button" (click)="limpiarFiltros()">
-            Limpiar filtros
+            {{ i18n.t('catalog.filters.clear') }}
           </button>
         </div>
       }

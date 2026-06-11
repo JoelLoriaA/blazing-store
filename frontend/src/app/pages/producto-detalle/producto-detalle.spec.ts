@@ -23,6 +23,9 @@ describe('ProductoDetalle', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(convertToParamMap({ id })),
+            snapshot: {
+              data: {},
+            },
           },
         },
       ],
@@ -32,6 +35,7 @@ describe('ProductoDetalle', () => {
     fixture.detectChanges();
 
     const httpTesting = TestBed.inject(HttpTestingController);
+    httpTesting.expectOne(`${API_BASE_URL}/catalogos/impuesto`).flush({ tasaImpuesto: 0 });
     const request = httpTesting.expectOne(`${API_BASE_URL}/productos/${id}`);
 
     if (id === '999') {

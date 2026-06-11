@@ -6,6 +6,7 @@ import { map, startWith, switchMap } from 'rxjs';
 
 import { ProductoItem } from '../../core/models/producto-item.model';
 import { Producto } from '../../core/models/producto.model';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Auth } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
 import { ProductoService } from '../../services/producto';
@@ -37,7 +38,8 @@ export class ProductoDetalle {
   private readonly auth = inject(Auth);
   private readonly carritoService = inject(CarritoService);
   private readonly productoService = inject(ProductoService);
-  protected readonly esVistaAdmin = this.route.snapshot.data['adminPreview'] === true;
+  protected readonly i18n = inject(I18nService);
+  protected readonly esVistaAdmin = this.route.snapshot?.data?.['adminPreview'] === true;
 
   protected readonly seleccionForm = new FormGroup<SeleccionVariante>({
     talla: new FormControl('', { nonNullable: true }),
@@ -150,22 +152,18 @@ export class ProductoDetalle {
     const variante = this.varianteSeleccionada();
 
     if (!variante) {
-      return 'Selecciona talla y color';
+      return this.i18n.t('detail.selectVariant');
     }
 
     if (variante.stock <= 0) {
-      return 'Agotado';
+      return this.i18n.t('card.soldOut');
     }
 
-    return variante.stock === 1 ? '1 disponible' : `${variante.stock} disponibles`;
+    return this.i18n.textoStock(variante.stock);
   });
 
   protected formatoPrecio(precio: number): string {
-    return new Intl.NumberFormat('es-CR', {
-      style: 'currency',
-      currency: 'CRC',
-      maximumFractionDigits: 0,
-    }).format(precio);
+    return this.i18n.formatoPrecio(precio);
   }
 
   protected agregarAlCarrito(): void {
@@ -177,16 +175,16 @@ export class ProductoDetalle {
 
     if (!this.auth.clienteAutenticado()) {
       this.mostrarLoginDialog.set(true);
-      this.mensajeLogin.set('Inicia sesion para agregar productos al carrito.');
+      this.mensajeLogin.set(this.i18n.t('detail.loginRequired'));
       return;
     }
 
     this.carritoService.agregarItem(variante.idProductoItem, 1).subscribe({
       next: () => {
-        this.mensajeCarrito.set(`${variante.sku} agregado al carrito`);
+        this.mensajeCarrito.set(this.i18n.t('detail.addedCart', { sku: variante.sku }));
         window.setTimeout(() => this.mensajeCarrito.set(''), 2600);
       },
-      error: () => this.mensajeCarrito.set('No pudimos agregar el producto al carrito.'),
+      error: () => this.mensajeCarrito.set(this.i18n.t('detail.addError')),
     });
   }
 
@@ -194,7 +192,7 @@ export class ProductoDetalle {
     const { correo, password } = this.loginRapidoForm.getRawValue();
 
     if (!correo.trim() || !password) {
-      this.mensajeLogin.set('Ingresa correo y contrasena para continuar.');
+      this.mensajeLogin.set(this.i18n.t('detail.login.missing'));
       return;
     }
 
@@ -204,7 +202,7 @@ export class ProductoDetalle {
         this.mensajeLogin.set('');
         this.agregarAlCarrito();
       },
-      error: () => this.mensajeLogin.set('No pudimos iniciar sesion con esas credenciales.'),
+      error: () => this.mensajeLogin.set(this.i18n.t('detail.login.error')),
     });
   }
 

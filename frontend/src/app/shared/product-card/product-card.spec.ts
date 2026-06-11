@@ -1,22 +1,36 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
 import { MOCK_PRODUCTOS } from '../../core/mocks/productos.mock';
+import { API_BASE_URL } from '../../core/services/api-config';
 import { ProductCard } from './product-card';
 
 describe('ProductCard', () => {
   let fixture: ComponentFixture<ProductCard>;
+  let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProductCard],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductCard);
+    httpTesting = TestBed.inject(HttpTestingController);
+    httpTesting.expectOne(`${API_BASE_URL}/catalogos/impuesto`).flush({ tasaImpuesto: 0 });
     fixture.componentRef.setInput('producto', MOCK_PRODUCTOS[0]);
     fixture.detectChanges();
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    httpTesting.verify();
   });
 
   it('renders product summary from the base product', () => {

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ImagenProducto } from '../../core/models/imagen-producto.model';
 import { Producto } from '../../core/models/producto.model';
 import { ProductoService } from '../../services/producto';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-product-card',
@@ -16,6 +17,7 @@ export class ProductCard {
   readonly producto = input.required<Producto>();
   protected readonly imagenConError = signal(false);
   private readonly productoService = inject(ProductoService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly imagenPrincipal = computed<ImagenProducto | undefined>(() => {
     const imagenes = this.producto().imagenes;
@@ -65,20 +67,16 @@ export class ProductCard {
     const stock = this.stockTotal();
 
     if (stock === 0) {
-      return 'Agotado';
+      return this.i18n.t('card.soldOut');
     }
 
-    return stock === 1 ? '1 disponible' : `${stock} disponibles`;
+    return this.i18n.textoStock(stock);
   });
 
   protected readonly detalleUrl = computed(() => `/producto/${this.producto().idProducto}`);
 
   protected formatoPrecio(precio: number): string {
-    return new Intl.NumberFormat('es-CR', {
-      style: 'currency',
-      currency: 'CRC',
-      maximumFractionDigits: 0,
-    }).format(precio);
+    return this.i18n.formatoPrecio(precio);
   }
 
   protected ocultarImagenRota(): void {

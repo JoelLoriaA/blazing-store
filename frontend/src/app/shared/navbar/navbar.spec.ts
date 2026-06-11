@@ -76,4 +76,22 @@ describe('Navbar', () => {
 
     expect(auth.clienteAutenticado()).toBe(false);
   });
+
+  it('lets the customer switch the interface language', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const englishButton = host.querySelector('[data-testid="lang-en"]') as HTMLButtonElement;
+
+    expect(englishButton).toBeTruthy();
+
+    englishButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(host.textContent).toContain('Catalog');
+    expect(window.localStorage.getItem('blazing_language')).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+  });
 });

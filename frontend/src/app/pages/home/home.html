@@ -3,37 +3,37 @@
     <img
       class="hero-banner"
       src="/images/home/herobanner.png"
-      alt="Vintage sneakers y cultura urbana Blazing"
+      [alt]="i18n.t('home.hero.alt')"
     >
 
     <div class="hero-copy-block">
-      <p class="eyebrow mb-3">Fall 2026</p>
+      <p class="eyebrow mb-3">{{ i18n.t('home.hero.season') }}</p>
       <h1 class="hero-title mb-4">
-        Vintage. Sneakers. Cultura.
+        {{ i18n.t('home.hero.title') }}
       </h1>
       <p class="hero-copy mb-4">
-        Sneakers y piezas vintage con inventario propio, perfectamente seleccionado, curado y verificado.
+        {{ i18n.t('home.hero.copy') }}
       </p>
 
       <div class="d-flex flex-column flex-sm-row gap-3">
         <a class="btn btn-light btn-lg hero-cta" routerLink="/catalogo">
-          Ver catalogo
+          {{ i18n.t('home.hero.primary') }}
         </a>
         <a class="btn btn-outline-light btn-lg hero-secondary" routerLink="/catalogo">
-          Explorar seleccion
+          {{ i18n.t('home.hero.secondary') }}
         </a>
       </div>
     </div>
 
-    <aside class="hero-stats" aria-label="Resumen de inventario">
+    <aside class="hero-stats" [attr.aria-label]="i18n.t('home.stats.label')">
       <strong>24</strong>
-      <span>Piezas nuevas</span>
+      <span>{{ i18n.t('home.stats.newPieces') }}</span>
       <strong>3</strong>
-      <span>Lineas activas</span>
+      <span>{{ i18n.t('home.stats.activeLines') }}</span>
     </aside>
   </div>
 
-  <div class="ticker" aria-label="Categorias destacadas">
+  <div class="ticker" [attr.aria-label]="i18n.t('home.ticker.label')">
     <div class="ticker-track">
       <div class="ticker-group">
         <span>New drops</span>
@@ -54,8 +54,8 @@
 
   <section class="new-arrivals" aria-labelledby="arrivals-title">
     <div class="section-header">
-      <p class="eyebrow mb-2">Seleccion destacada</p>
-      <h2 id="arrivals-title" class="section-title mb-0">Productos destacados</h2>
+      <p class="eyebrow mb-2">{{ i18n.t('home.featured.eyebrow') }}</p>
+      <h2 id="arrivals-title" class="section-title mb-0">{{ i18n.t('home.featured.title') }}</h2>
     </div>
 
     <div class="arrival-grid">
@@ -65,8 +65,8 @@
         <article class="arrival-card">
           <div class="arrival-media blazing-placeholder"></div>
           <div class="arrival-info">
-            <h3>Catalogo en preparacion</h3>
-            <span>Agrega productos activos desde administracion</span>
+            <h3>{{ i18n.t('home.empty.title') }}</h3>
+            <span>{{ i18n.t('home.empty.copy') }}</span>
           </div>
         </article>
       }
@@ -76,13 +76,13 @@
   <section class="category-section" aria-labelledby="category-title">
     <div class="section-header split">
       <div>
-        <p class="eyebrow mb-2">Categorias destacadas</p>
-        <h2 id="category-title" class="section-title mb-0">Compra por estilo</h2>
+        <p class="eyebrow mb-2">{{ i18n.t('home.categories.eyebrow') }}</p>
+        <h2 id="category-title" class="section-title mb-0">{{ i18n.t('home.categories.title') }}</h2>
       </div>
     </div>
 
     <div class="category-grid">
-      @for (category of featuredCategories; track category.name) {
+      @for (category of featuredCategories(); track category.name) {
         <a
           class="category-card"
           routerLink="/catalogo"

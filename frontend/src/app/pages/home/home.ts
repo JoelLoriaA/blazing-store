@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { Producto } from '../../core/models/producto.model';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { ProductoService } from '../../services/producto';
 import { ProductCard } from '../../shared/product-card/product-card';
 
@@ -21,6 +22,7 @@ interface FeaturedCategory {
 })
 export class Home {
   private readonly productoService = inject(ProductoService);
+  protected readonly i18n = inject(I18nService);
 
   private readonly productos = toSignal(this.productoService.obtenerProductos(), {
     initialValue: [] as Producto[],
@@ -32,21 +34,21 @@ export class Home {
       .slice(0, 3)
   );
 
-  protected readonly featuredCategories: readonly FeaturedCategory[] = [
+  protected readonly featuredCategories = computed<readonly FeaturedCategory[]>(() => [
     {
-      name: 'Ropa',
-      description: 'Hoodies, camisetas y capas urbanas con presencia limpia.',
+      name: this.i18n.t('home.category.clothing'),
+      description: this.i18n.t('home.category.clothing.copy'),
       queryCategory: 'Ropa',
     },
     {
-      name: 'Calzado',
-      description: 'Siluetas seleccionadas para completar rotaciones premium.',
+      name: this.i18n.t('home.category.shoes'),
+      description: this.i18n.t('home.category.shoes.copy'),
       queryCategory: 'Calzado',
     },
     {
-      name: 'Accesorios',
-      description: 'Detalles funcionales para cerrar cada outfit con intencion.',
+      name: this.i18n.t('home.category.accessories'),
+      description: this.i18n.t('home.category.accessories.copy'),
       queryCategory: 'Accesorios',
     },
-  ];
+  ]);
 }

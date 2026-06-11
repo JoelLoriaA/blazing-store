@@ -162,6 +162,33 @@
   color: var(--blazing-white);
 }
 
+.language-switch {
+  align-items: center;
+  border: 1px solid var(--blazing-line);
+  display: inline-flex;
+  gap: 0.15rem;
+  margin-left: 0.35rem;
+  padding: 0.14rem;
+}
+
+.language-switch button {
+  background: transparent;
+  border: 0;
+  color: var(--blazing-ink-muted);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  padding: 0.38rem 0.42rem;
+}
+
+.language-switch button.active,
+.language-switch button:hover,
+.language-switch button:focus-visible {
+  background: var(--blazing-black);
+  color: var(--blazing-white);
+}
+
 @media (max-width: 991.98px) {
   .top-strip span:last-child {
     display: none;
@@ -194,6 +221,11 @@
 
   .nav-cart {
     display: inline-flex;
+    margin-top: 0.5rem;
+  }
+
+  .language-switch {
+    margin-left: 0;
     margin-top: 0.5rem;
   }
 

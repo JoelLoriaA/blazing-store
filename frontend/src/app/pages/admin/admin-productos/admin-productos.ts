@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { map, Observable, of, switchMap } from 'rxjs';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { AdminItemDto, AdminProducto, AdminProductoDto, AdminProductoItem, AdminService, AdminCatalogos } from '../../../services/admin';
 
 @Component({
@@ -15,6 +16,7 @@ import { AdminItemDto, AdminProducto, AdminProductoDto, AdminProductoItem, Admin
 export class AdminProductos {
   private readonly adminService = inject(AdminService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly productos = signal<AdminProducto[]>([]);
   protected readonly catalogos = signal<AdminCatalogos | null>(null);
@@ -120,7 +122,7 @@ export class AdminProductos {
         this.cargando.set(false);
       },
       error: () => {
-        this.mostrarError('No pudimos cargar productos administrativos.');
+        this.mostrarError(this.i18n.t('admin.products.error.load'));
         this.cargando.set(false);
       },
     });
@@ -172,7 +174,7 @@ export class AdminProductos {
   protected guardarProducto(): void {
     this.productoForm.markAllAsTouched();
     if (this.productoForm.invalid) {
-      this.mostrarError('Complete los campos obligatorios del producto.');
+      this.mostrarError(this.i18n.t('admin.products.error.productRequired'));
       return;
     }
 
@@ -186,36 +188,36 @@ export class AdminProductos {
       : this.adminService.crearProducto(dto);
 
     request.subscribe({
-      next: (productos) => this.actualizarLista(productos, 'Producto guardado.', form.nombre),
-      error: () => this.finalizarError('No pudimos guardar el producto.'),
+      next: (productos) => this.actualizarLista(productos, this.i18n.t('admin.products.success.saved'), form.nombre),
+      error: () => this.finalizarError(this.i18n.t('admin.products.error.save')),
     });
   }
 
   protected eliminarProducto(producto: AdminProducto): void {
     this.guardando.set(true);
     this.adminService.eliminarProducto(producto.idProducto).subscribe({
-      next: (productos) => this.actualizarLista(productos, 'Producto eliminado exitosamente.'),
-      error: () => this.finalizarError('No pudimos eliminar el producto.'),
+      next: (productos) => this.actualizarLista(productos, this.i18n.t('admin.products.success.deleted')),
+      error: () => this.finalizarError(this.i18n.t('admin.products.error.delete')),
     });
   }
 
   protected eliminarImagen(idImagen: number): void {
     this.guardando.set(true);
     this.adminService.eliminarImagen(idImagen).subscribe({
-      next: (productos) => this.actualizarLista(productos, 'Imagen eliminada.'),
-      error: () => this.finalizarError('No pudimos eliminar la imagen.'),
+      next: (productos) => this.actualizarLista(productos, this.i18n.t('admin.products.success.imageDeleted')),
+      error: () => this.finalizarError(this.i18n.t('admin.products.error.imageDelete')),
     });
   }
 
   protected guardarImagen(): void {
     this.imagenForm.markAllAsTouched();
     if (this.imagenForm.invalid) {
-      this.mostrarError('Escriba la URL de imagen.');
+      this.mostrarError(this.i18n.t('admin.products.error.imageUrl'));
       return;
     }
     if (!this.seleccionado() && this.productoForm.invalid) {
       this.productoForm.markAllAsTouched();
-      this.mostrarError('Complete primero los datos obligatorios del producto.');
+      this.mostrarError(this.i18n.t('admin.products.error.detailsFirst'));
       return;
     }
 
@@ -223,8 +225,8 @@ export class AdminProductos {
     this.obtenerProductoParaDetalles().pipe(
       switchMap((producto) => this.adminService.agregarImagen(producto.idProducto, this.imagenForm.getRawValue()))
     ).subscribe({
-      next: (productos) => this.actualizarLista(productos, 'Imagen agregada.'),
-      error: () => this.finalizarError('No pudimos agregar la imagen.'),
+      next: (productos) => this.actualizarLista(productos, this.i18n.t('admin.products.success.imageAdded')),
+      error: () => this.finalizarError(this.i18n.t('admin.products.error.imageAdd')),
     });
   }
 
@@ -233,7 +235,7 @@ export class AdminProductos {
     this.prepararItemAntesDeGuardar();
 
     if (this.productoForm.invalid) {
-      this.mostrarError('Complete los datos obligatorios del producto.');
+      this.mostrarError(this.i18n.t('admin.products.error.required'));
       return;
     }
 
@@ -241,7 +243,7 @@ export class AdminProductos {
     if (requiereSku) {
       this.itemForm.markAllAsTouched();
       if (this.itemForm.invalid) {
-        this.mostrarError('Complete talla, color, costo, stock y SKU antes de guardar.');
+        this.mostrarError(this.i18n.t('admin.products.error.skuRequired'));
         return;
       }
     }
@@ -252,8 +254,8 @@ export class AdminProductos {
       switchMap(producto => this.guardarItemSiCorresponde(producto, requiereSku)),
       switchMap(() => this.adminService.buscarProductos({}))
     ).subscribe({
-      next: (productos) => this.actualizarLista(productos, 'Producto guardado con sus detalles.', this.productoForm.controls.nombre.value),
-      error: () => this.finalizarError('No pudimos guardar el producto completo.'),
+      next: (productos) => this.actualizarLista(productos, this.i18n.t('admin.products.success.savedDetails'), this.productoForm.controls.nombre.value),
+      error: () => this.finalizarError(this.i18n.t('admin.products.error.save')),
     });
   }
 
@@ -267,12 +269,12 @@ export class AdminProductos {
       this.itemForm.controls.precioVenta.setValue(precioBase);
     }
     if (this.itemForm.invalid) {
-      this.mostrarError('Complete talla, color, costo, stock y SKU.');
+      this.mostrarError(this.i18n.t('admin.products.error.skuRequiredShort'));
       return;
     }
     if (!this.seleccionado() && this.productoForm.invalid) {
       this.productoForm.markAllAsTouched();
-      this.mostrarError('Complete primero los datos obligatorios del producto.');
+      this.mostrarError(this.i18n.t('admin.products.error.detailsFirst'));
       return;
     }
 
@@ -286,15 +288,15 @@ export class AdminProductos {
           : this.adminService.crearItem(dto);
       })
     ).subscribe({
-      next: (productos) => this.actualizarLista(productos, 'SKU guardado.'),
-      error: () => this.finalizarError('No pudimos guardar el SKU.'),
+      next: (productos) => this.actualizarLista(productos, this.i18n.t('admin.products.success.skuSaved')),
+      error: () => this.finalizarError(this.i18n.t('admin.products.error.skuSave')),
     });
   }
 
   protected generarSku(): void {
     const sku = this.construirSku();
     if (!sku) {
-      this.mostrarError('Seleccione producto/marca, talla y color para generar el SKU.');
+      this.mostrarError(this.i18n.t('admin.products.error.skuGenerate'));
       return;
     }
 
@@ -389,7 +391,7 @@ export class AdminProductos {
   private cargarCatalogos(): void {
     this.adminService.cargarCatalogos().subscribe({
       next: (catalogos) => this.catalogos.set(catalogos),
-      error: () => this.mostrarError('No pudimos cargar catalogos administrativos.'),
+      error: () => this.mostrarError(this.i18n.t('admin.products.error.catalogs')),
     });
   }
 

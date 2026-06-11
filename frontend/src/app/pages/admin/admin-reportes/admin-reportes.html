@@ -1,19 +1,19 @@
 <section class="admin-page">
   <div class="admin-hero">
     <div>
-      <p class="admin-eyebrow mb-2">Panel interno</p>
-      <h1 class="admin-title mb-3">Reportes</h1>
-      <p class="admin-copy mb-0">Reportes administrativos basados en API y exportables a PDF.</p>
+      <p class="admin-eyebrow mb-2">{{ i18n.t('admin.eyebrow') }}</p>
+      <h1 class="admin-title mb-3">{{ i18n.t('admin.reports.title') }}</h1>
+      <p class="admin-copy mb-0">{{ i18n.t('admin.reports.copy') }}</p>
     </div>
   </div>
 
   <div class="admin-layout">
-    <aside class="admin-menu" aria-label="Menu administrativo">
-      <a class="menu-link" routerLink="/admin/productos">Productos</a>
-      <a class="menu-link" routerLink="/admin/categorias">Categorias</a>
-      <a class="menu-link" routerLink="/admin/marcas">Marcas</a>
-      <a class="menu-link" routerLink="/admin/configuracion">Empresa y parametros</a>
-      <a class="menu-link active" routerLink="/admin/reportes">Reportes PDF</a>
+    <aside class="admin-menu" [attr.aria-label]="i18n.t('admin.menu')">
+      <a class="menu-link" routerLink="/admin/productos">{{ i18n.t('admin.products') }}</a>
+      <a class="menu-link" routerLink="/admin/categorias">{{ i18n.t('admin.categories') }}</a>
+      <a class="menu-link" routerLink="/admin/marcas">{{ i18n.t('admin.brands') }}</a>
+      <a class="menu-link" routerLink="/admin/configuracion">{{ i18n.t('admin.companyParams') }}</a>
+      <a class="menu-link active" routerLink="/admin/reportes">{{ i18n.t('admin.reportsPdf') }}</a>
     </aside>
 
     <div class="admin-panel report-panel">
@@ -24,14 +24,14 @@
       <div class="report-stack">
         <section class="report-section">
           <div class="panel-heading report-heading">
-            <span>Ventas por cliente</span>
-            <button class="admin-button report-action" type="button" (click)="descargarClientes()">Generar PDF ventas por cliente</button>
+            <span>{{ i18n.t('admin.reports.clients') }}</span>
+            <button class="admin-button report-action" type="button" (click)="descargarClientes()">{{ i18n.t('admin.reports.clientsPdf') }}</button>
           </div>
           <div class="admin-table">
             <div class="table-row table-head report-row">
-              <span>Codigo</span>
-              <span>Cliente</span>
-              <span>Total</span>
+              <span>{{ i18n.t('admin.reports.code') }}</span>
+              <span>{{ i18n.t('admin.reports.client') }}</span>
+              <span>{{ i18n.t('admin.reports.reportTotal') }}</span>
             </div>
             @for (cliente of clientes(); track cliente.idCliente) {
               <div class="table-row report-row">
@@ -45,15 +45,15 @@
 
         <section class="report-section">
           <div class="panel-heading report-heading">
-            <span>Top productos por categoria</span>
-            <button class="admin-button report-action" type="button" (click)="descargarTopProductos()">Generar PDF top productos</button>
+            <span>{{ i18n.t('admin.reports.topProducts') }}</span>
+            <button class="admin-button report-action" type="button" (click)="descargarTopProductos()">{{ i18n.t('admin.reports.topProductsPdf') }}</button>
           </div>
           <div class="admin-table">
             <div class="table-row table-head top-row">
-              <span>Categoria</span>
-              <span>Producto</span>
-              <span>Vendidos</span>
-              <span>Ranking</span>
+              <span>{{ i18n.t('admin.reports.category') }}</span>
+              <span>{{ i18n.t('admin.reports.product') }}</span>
+              <span>{{ i18n.t('admin.reports.sold') }}</span>
+              <span>{{ i18n.t('admin.reports.ranking') }}</span>
             </div>
             @for (producto of topProductos(); track producto.idCategoria + '-' + producto.idProducto) {
               <div class="table-row top-row">

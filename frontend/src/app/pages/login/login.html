@@ -1,66 +1,66 @@
 <section class="login-page">
   <div class="login-hero">
     <div>
-      <p class="login-eyebrow mb-2">{{ tituloLogin }}</p>
-      <h1 class="login-title mb-3">{{ esAccesoAdmin() ? 'Panel interno' : 'Iniciar sesion' }}</h1>
+      <p class="login-eyebrow mb-2">{{ i18n.t(esAccesoAdmin() ? 'login.admin.eyebrow' : 'login.customer.eyebrow') }}</p>
+      <h1 class="login-title mb-3">{{ i18n.t(esAccesoAdmin() ? 'login.admin.title' : 'login.customer.title') }}</h1>
       <p class="login-copy mb-0">
-        {{ textoLogin }}
+        {{ i18n.t(esAccesoAdmin() ? 'login.admin.copy' : 'login.customer.copy') }}
       </p>
     </div>
 
   </div>
 
   <div class="login-layout">
-    <form class="login-panel" [formGroup]="loginForm" (ngSubmit)="enviarLogin()" aria-label="Formulario de inicio de sesion">
+    <form class="login-panel" [formGroup]="loginForm" (ngSubmit)="enviarLogin()" [attr.aria-label]="i18n.t('login.customer.title')">
       <div class="panel-heading">
-        <span>{{ esAccesoAdmin() ? 'Credenciales admin' : 'Credenciales cliente' }}</span>
+        <span>{{ i18n.t(esAccesoAdmin() ? 'login.admin.credentials' : 'login.customer.credentials') }}</span>
         @if (!esAccesoAdmin()) {
-          <a routerLink="/registro">Crear cuenta</a>
+          <a routerLink="/registro">{{ i18n.t('login.createAccount') }}</a>
         }
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="correo">{{ esAccesoAdmin() ? 'Correo admin' : 'Correo' }}</label>
+        <label class="form-label" for="correo">{{ i18n.t(esAccesoAdmin() ? 'login.admin.email' : 'login.email') }}</label>
         <input
           id="correo"
           class="form-control login-control"
           type="email"
           formControlName="correo"
           autocomplete="username"
-          [placeholder]="esAccesoAdmin() ? 'correo administrativo' : 'cliente@example.com'"
+          [placeholder]="i18n.t(esAccesoAdmin() ? 'login.admin.email.placeholder' : 'login.email.placeholder')"
           data-testid="login-usuario"
         >
 
         @if (loginForm.controls.correo.touched && loginForm.controls.correo.invalid) {
-          <p class="field-error">{{ esAccesoAdmin() ? 'Ingresa el correo admin.' : 'Ingresa un correo valido.' }}</p>
+          <p class="field-error">{{ i18n.t(esAccesoAdmin() ? 'login.email.error.admin' : 'login.email.error') }}</p>
         }
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="password">Contrasena</label>
+        <label class="form-label" for="password">{{ i18n.t('login.password') }}</label>
         <input
           id="password"
           class="form-control login-control"
           type="password"
           formControlName="password"
           autocomplete="current-password"
-          placeholder="Tu contrasena"
+          [placeholder]="i18n.t('login.password.placeholder')"
           data-testid="login-password"
         >
 
         @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
-          <p class="field-error">Ingresa la contrasena.</p>
+          <p class="field-error">{{ i18n.t('login.password.error') }}</p>
         }
       </div>
 
       <div class="login-options">
         <button class="ghost-action" type="button">
-          Recuperar acceso
+          {{ i18n.t('login.recover') }}
         </button>
       </div>
 
       <button class="btn btn-light login-button" type="submit" data-testid="login-submit">
-        {{ esAccesoAdmin() ? 'Entrar como admin' : 'Entrar como cliente' }}
+        {{ i18n.t(esAccesoAdmin() ? 'login.submit.admin' : 'login.submit.customer') }}
       </button>
 
       @if (mensajeMock()) {
@@ -74,27 +74,25 @@
       <div class="info-media blazing-placeholder" aria-hidden="true"></div>
 
       <div class="info-block">
-        <p class="login-eyebrow mb-2">Acceso por tipo de usuario</p>
-        <h2>{{ esAccesoAdmin() ? 'Administrador' : 'Cliente' }}</h2>
+        <p class="login-eyebrow mb-2">{{ i18n.t('login.info.eyebrow') }}</p>
+        <h2>{{ i18n.t(esAccesoAdmin() ? 'login.info.admin.title' : 'login.info.customer.title') }}</h2>
         <p>
-          {{ esAccesoAdmin()
-            ? 'Los usuarios administradores se crean desde la base de datos. Usa una cuenta con rol ROLE_ADMIN.'
-            : 'El cliente puede crear cuenta o iniciar sesion con su correo usando la base de datos.' }}
+          {{ i18n.t(esAccesoAdmin() ? 'login.info.admin.copy' : 'login.info.customer.copy') }}
         </p>
       </div>
 
       <dl class="access-list">
         <div>
-          <dt>Visitante</dt>
-          <dd>Catalogo y detalle disponibles sin iniciar sesion.</dd>
+          <dt>{{ i18n.t('login.visitor') }}</dt>
+          <dd>{{ i18n.t('login.visitor.copy') }}</dd>
         </div>
         <div>
-          <dt>Cliente</dt>
-          <dd>Checkout, direcciones e historial de ordenes.</dd>
+          <dt>{{ i18n.t('login.customer') }}</dt>
+          <dd>{{ i18n.t('login.customer.copy2') }}</dd>
         </div>
         <div>
-          <dt>Admin</dt>
-          <dd>Acceso solo desde /admin con una cuenta de rol administrador.</dd>
+          <dt>{{ i18n.t('login.admin') }}</dt>
+          <dd>{{ i18n.t('login.admin.copy2') }}</dd>
         </div>
       </dl>
     </aside>

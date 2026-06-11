@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Auth } from '../../services/auth';
 
 interface RegistroForm {
@@ -24,6 +25,7 @@ interface RegistroForm {
 export class Registro {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  protected readonly i18n = inject(I18nService);
 
   readonly mensaje = signal('');
 
@@ -58,14 +60,14 @@ export class Registro {
     this.registroForm.markAllAsTouched();
 
     if (this.registroForm.invalid) {
-      this.mensaje.set('Completa los datos para crear tu cuenta.');
+      this.mensaje.set(this.i18n.t('register.validation'));
       return;
     }
 
     const { nombre, correo, cedula, telefono, password, confirmarPassword } = this.registroForm.getRawValue();
 
     if (password !== confirmarPassword) {
-      this.mensaje.set('Las contrasenas no coinciden.');
+      this.mensaje.set(this.i18n.t('register.passwordMismatch'));
       return;
     }
 
@@ -77,10 +79,10 @@ export class Registro {
       password,
     }).subscribe({
       next: (usuario) => {
-        this.mensaje.set(`Hola ${usuario.nombre}, tu cuenta fue creada.`);
+        this.mensaje.set(this.i18n.t('register.success', { name: usuario.nombre }));
         void this.router.navigateByUrl('/catalogo');
       },
-      error: () => this.mensaje.set('No pudimos crear la cuenta. Revisa los datos o el correo.'),
+      error: () => this.mensaje.set(this.i18n.t('register.error')),
     });
   }
 }

@@ -1,39 +1,39 @@
 <section class="admin-page">
   <div class="admin-hero">
     <div>
-      <p class="admin-eyebrow mb-2">Panel interno</p>
-      <h1 class="admin-title mb-3">Categorias</h1>
-      <p class="admin-copy mb-0">Mantenimiento de categorias usadas en el catalogo de productos.</p>
+      <p class="admin-eyebrow mb-2">{{ i18n.t('admin.eyebrow') }}</p>
+      <h1 class="admin-title mb-3">{{ i18n.t('admin.categories') }}</h1>
+      <p class="admin-copy mb-0">{{ i18n.t('admin.categories.copy') }}</p>
     </div>
     <div class="admin-status">
-      <span>Total</span>
+      <span>{{ i18n.t('admin.total') }}</span>
       <strong>{{ categorias().length }}</strong>
     </div>
   </div>
 
   <div class="admin-layout">
-    <aside class="admin-menu" aria-label="Menu administrativo">
-      <a class="menu-link" routerLink="/admin/productos">Productos</a>
-      <a class="menu-link active" routerLink="/admin/categorias">Categorias</a>
-      <a class="menu-link" routerLink="/admin/marcas">Marcas</a>
-      <a class="menu-link" routerLink="/admin/configuracion">Empresa y parametros</a>
-      <a class="menu-link" routerLink="/admin/reportes">Reportes PDF</a>
+    <aside class="admin-menu" [attr.aria-label]="i18n.t('admin.menu')">
+      <a class="menu-link" routerLink="/admin/productos">{{ i18n.t('admin.products') }}</a>
+      <a class="menu-link active" routerLink="/admin/categorias">{{ i18n.t('admin.categories') }}</a>
+      <a class="menu-link" routerLink="/admin/marcas">{{ i18n.t('admin.brands') }}</a>
+      <a class="menu-link" routerLink="/admin/configuracion">{{ i18n.t('admin.companyParams') }}</a>
+      <a class="menu-link" routerLink="/admin/reportes">{{ i18n.t('admin.reportsPdf') }}</a>
     </aside>
 
     <div class="admin-panel">
       <div class="panel-heading">
-        <span>{{ seleccionada() ? 'Editar categoria' : 'Nueva categoria' }}</span>
-        <button class="ghost-action" type="button" (click)="nueva()">Limpiar</button>
+        <span>{{ i18n.t(seleccionada() ? 'admin.categories.edit' : 'admin.categories.new') }}</span>
+        <button class="ghost-action" type="button" (click)="nueva()">{{ i18n.t('admin.clear') }}</button>
       </div>
 
       <form class="admin-form admin-form-grid category-form" [formGroup]="form" (ngSubmit)="guardar()">
-        <input class="admin-control" type="text" placeholder="Nombre" formControlName="nombre">
-        <input class="admin-control" type="text" placeholder="Descripcion" formControlName="descripcion">
+        <input class="admin-control" type="text" [placeholder]="i18n.t('admin.name')" formControlName="nombre">
+        <input class="admin-control" type="text" [placeholder]="i18n.t('admin.description')" formControlName="descripcion">
         <label class="admin-check">
           <input type="checkbox" formControlName="activo">
-          Activa
+          {{ i18n.t('admin.active') }}
         </label>
-        <button class="admin-button" type="submit">Guardar</button>
+        <button class="admin-button" type="submit">{{ i18n.t('admin.save') }}</button>
       </form>
 
       @if (mensaje()) {
@@ -42,19 +42,19 @@
 
       <div class="admin-table">
         <div class="table-row table-head category-row">
-          <span>Nombre</span>
-          <span>Descripcion</span>
-          <span>Estado</span>
-          <span>Acciones</span>
+          <span>{{ i18n.t('admin.name') }}</span>
+          <span>{{ i18n.t('admin.description') }}</span>
+          <span>{{ i18n.t('admin.status') }}</span>
+          <span>{{ i18n.t('admin.actions') }}</span>
         </div>
         @for (categoria of categorias(); track categoria.idCategoria) {
           <div class="table-row category-row">
             <span><strong>{{ categoria.nombre }}</strong></span>
             <span>{{ categoria.descripcion }}</span>
-            <span>{{ categoria.activo ? 'Activa' : 'Inactiva' }}</span>
+            <span>{{ i18n.t(categoria.activo ? 'admin.active' : 'admin.inactive') }}</span>
             <span class="actions">
-              <button class="ghost-action" type="button" (click)="editar(categoria)">Editar</button>
-              <button class="ghost-action danger" type="button" (click)="eliminar(categoria)">Eliminar</button>
+              <button class="ghost-action" type="button" (click)="editar(categoria)">{{ i18n.t('admin.edit') }}</button>
+              <button class="ghost-action danger" type="button" (click)="eliminar(categoria)">{{ i18n.t('admin.delete') }}</button>
             </span>
           </div>
         }

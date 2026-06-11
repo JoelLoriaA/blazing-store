@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { API_BASE_URL } from '../../../core/services/api-config';
 import { AdminMarcas } from './admin-marcas';
 
@@ -12,6 +13,8 @@ describe('AdminMarcas', () => {
   let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
+    window.localStorage.clear();
+
     await TestBed.configureTestingModule({
       imports: [AdminMarcas],
       providers: [
@@ -33,6 +36,7 @@ describe('AdminMarcas', () => {
   });
 
   afterEach(() => {
+    window.localStorage.clear();
     httpTesting.verify();
   });
 
@@ -43,6 +47,17 @@ describe('AdminMarcas', () => {
   it('renders brand maintenance data', () => {
     expect(fixture.nativeElement.textContent).toContain('Marcas');
     expect(fixture.nativeElement.textContent).toContain('Fila');
+  });
+
+  it('renders brand maintenance labels in English when language changes', () => {
+    const i18n = TestBed.inject(I18nService);
+
+    i18n.cambiarIdioma('en');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Brands');
+    expect(fixture.nativeElement.textContent).toContain('New brand');
+    expect(fixture.nativeElement.textContent).toContain('Actions');
   });
 
   it('shows a visible success message when a brand is deleted', async () => {

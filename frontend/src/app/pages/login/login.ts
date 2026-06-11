@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Auth } from '../../services/auth';
 
 interface LoginForm {
@@ -20,6 +21,7 @@ export class Login {
   private readonly auth = inject(Auth);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly loginForm = new FormGroup<LoginForm>({
     correo: new FormControl('', {
@@ -34,16 +36,12 @@ export class Login {
 
   protected readonly mensajeMock = signal('');
   protected readonly esAccesoAdmin = signal(this.route.snapshot.queryParamMap.get('acceso') === 'admin');
-  protected readonly tituloLogin = this.esAccesoAdmin() ? 'Acceso admin' : 'Acceso cliente';
-  protected readonly textoLogin = this.esAccesoAdmin()
-    ? 'Entrada interna para administrar productos, categorias e inventario.'
-    : 'Entra con tu correo para continuar compras, checkout y futuras direcciones.';
 
   protected enviarLogin(): void {
     this.loginForm.markAllAsTouched();
 
     if (this.loginForm.invalid) {
-      this.mensajeMock.set('Completa usuario y contrasena para continuar.');
+      this.mensajeMock.set(this.i18n.t('login.validation'));
       return;
     }
 
@@ -53,20 +51,20 @@ export class Login {
     if (!this.esAccesoAdmin()) {
       this.auth.iniciarSesionCliente(correo, password).subscribe({
         next: (usuario) => {
-          this.mensajeMock.set(`Hola ${usuario.nombre}, bienvenido.`);
+          this.mensajeMock.set(this.i18n.t('login.success.customer', { name: usuario.nombre }));
           void this.router.navigateByUrl('/catalogo');
         },
-        error: () => this.mensajeMock.set('No pudimos iniciar sesion con esas credenciales.'),
+        error: () => this.mensajeMock.set(this.i18n.t('login.error.customer')),
       });
       return;
     }
 
     this.auth.iniciarSesionAdmin(correo, password).subscribe({
       next: (usuario) => {
-        this.mensajeMock.set(`Hola ${usuario.nombre}, acceso aprobado.`);
+        this.mensajeMock.set(this.i18n.t('login.success.admin', { name: usuario.nombre }));
         void this.router.navigateByUrl(returnUrl);
       },
-      error: () => this.mensajeMock.set('Credenciales admin invalidas o sin permisos.'),
+      error: () => this.mensajeMock.set(this.i18n.t('login.error.admin')),
     });
   }
 }

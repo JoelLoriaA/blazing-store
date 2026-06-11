@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import { CarritoItem } from '../../core/models/carrito-item.model';
 import { Direccion } from '../../core/models/direccion.model';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Orden } from '../../core/models/orden.model';
 import { CarritoResumen, CarritoService } from '../../services/carrito';
 import { DireccionDto, DireccionService } from '../../services/direccion';
@@ -31,6 +32,7 @@ interface DireccionForm {
 export class Checkout {
   private readonly carritoService = inject(CarritoService);
   private readonly direccionService = inject(DireccionService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly checkoutForm = new FormGroup<CheckoutForm>({
     idDireccion: new FormControl<number | null>(null, {
@@ -96,14 +98,14 @@ export class Checkout {
     this.mensaje.set('');
 
     if (this.checkoutForm.invalid) {
-      this.mensaje.set('Ingresa el id de una direccion de envio registrada.');
+      this.mensaje.set(this.i18n.t('checkout.address.help'));
       return;
     }
 
     const idDireccion = this.checkoutForm.controls.idDireccion.value;
 
     if (!idDireccion) {
-      this.mensaje.set('Ingresa el id de una direccion de envio registrada.');
+      this.mensaje.set(this.i18n.t('checkout.address.help'));
       return;
     }
 
@@ -113,7 +115,7 @@ export class Checkout {
       next: (orden) => {
         this.ordenResultado.set(orden);
         this.procesando.set(false);
-        this.mensaje.set('Compra registrada correctamente.');
+        this.mensaje.set(this.i18n.t('checkout.result.eyebrow'));
         this.carritoService.limpiarCarrito();
       },
       error: (error: HttpErrorResponse) => {
@@ -129,7 +131,7 @@ export class Checkout {
     this.mensajeDireccion.set('');
 
     if (this.direccionForm.invalid) {
-      this.mensajeDireccion.set('Completa la direccion de envio.');
+      this.mensajeDireccion.set(this.i18n.t('checkout.address.required'));
       return;
     }
 
@@ -142,7 +144,7 @@ export class Checkout {
         this.seleccionarDireccionPreferida(direcciones, dto);
         this.guardandoDireccion.set(false);
         this.mostrarFormDireccion.set(false);
-        this.mensajeDireccion.set('Direccion guardada.');
+        this.mensajeDireccion.set(this.i18n.t('checkout.address.save'));
         this.direccionForm.reset({
           provincia: '',
           canton: '',
@@ -164,11 +166,7 @@ export class Checkout {
   }
 
   protected formatoPrecio(precio: number): string {
-    return new Intl.NumberFormat('es-CR', {
-      style: 'currency',
-      currency: 'CRC',
-      maximumFractionDigits: 0,
-    }).format(precio);
+    return this.i18n.formatoPrecio(precio);
   }
 
   private cargarCarrito(): void {
