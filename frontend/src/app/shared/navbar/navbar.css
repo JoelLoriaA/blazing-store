@@ -136,6 +136,24 @@
   color: var(--blazing-black);
   font-size: 0.72rem;
   padding: 0.42rem 0.9rem;
+  position: relative;
+}
+
+.nav-cart-badge {
+  background: #c0392b;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 700;
+  height: 1.1rem;
+  letter-spacing: 0;
+  line-height: 1.1rem;
+  min-width: 1.1rem;
+  padding: 0 0.2rem;
+  position: absolute;
+  right: -0.35rem;
+  text-align: center;
+  top: -0.35rem;
 }
 
 .nav-cart:hover,

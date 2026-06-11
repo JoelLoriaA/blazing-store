@@ -177,6 +177,11 @@ export class AdminService {
       .pipe(switchMap(() => this.buscarProductos({})));
   }
 
+  eliminarImagen(idImagen: number): Observable<AdminProducto[]> {
+    return this.http.delete<unknown>(apiUrl(API_ENDPOINTS.productos.eliminarImagen(idImagen)))
+      .pipe(switchMap(() => this.buscarProductos({})));
+  }
+
   crearItem(dto: AdminItemDto): Observable<AdminProducto[]> {
     return this.http.post<unknown>(apiUrl(API_ENDPOINTS.productos.items), dto)
       .pipe(switchMap(() => this.buscarProductos({})));

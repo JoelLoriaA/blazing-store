@@ -109,12 +109,7 @@
             <dt>Impuesto</dt>
             <dd>{{ formatoPrecio(impuesto()) }}</dd>
           </div>
-          @if (costoEnvio() > 0) {
-            <div>
-              <dt>Envio</dt>
-              <dd>{{ formatoPrecio(costoEnvio()) }}</dd>
-            </div>
-          }
+
           <div class="summary-total">
             <dt>Total</dt>
             <dd>{{ formatoPrecio(total()) }}</dd>

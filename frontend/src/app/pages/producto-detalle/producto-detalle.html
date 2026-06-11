@@ -97,8 +97,8 @@
         <div class="purchase-panel mt-4">
           <div>
             <span class="price-label">Precio de variante</span>
-            @if (varianteSeleccionada(); as variante) {
-              <strong class="detail-price">{{ formatoPrecio(variante.precio) }}</strong>
+            @if (varianteSeleccionada()) {
+              <strong class="detail-price">{{ formatoPrecio(precioVariante()!) }}</strong>
             } @else {
               <strong class="detail-price detail-price-muted">Pendiente</strong>
             }

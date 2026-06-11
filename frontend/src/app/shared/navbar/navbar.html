@@ -70,6 +70,9 @@
           <li class="nav-item">
             <a class="btn nav-cart" routerLink="/carrito">
               Carrito
+              @if (cantidadCarrito() > 0) {
+                <span class="nav-cart-badge">{{ cantidadCarrito() }}</span>
+              }
             </a>
           </li>
         } @else {
@@ -82,6 +85,9 @@
           <li class="nav-item">
             <a class="btn nav-cart" routerLink="/carrito">
               Carrito
+              @if (cantidadCarrito() > 0) {
+                <span class="nav-cart-badge">{{ cantidadCarrito() }}</span>
+              }
             </a>
           </li>
         }

@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 
 import { apiUrl } from '../core/services/api-config';
@@ -29,6 +29,15 @@ interface BackendDetalleProducto {
 })
 export class ProductoService {
   private readonly http = inject(HttpClient);
+
+  private readonly _tasaImpuesto = signal<number>(0);
+  readonly tasaImpuesto = this._tasaImpuesto.asReadonly();
+
+  constructor() {
+    this.http.get<{ tasaImpuesto: number }>(apiUrl(API_ENDPOINTS.catalogos.impuesto))
+      .pipe(catchError(() => of({ tasaImpuesto: 0 })))
+      .subscribe(res => this._tasaImpuesto.set(Number(res.tasaImpuesto) / 100));
+  }
 
   obtenerProductos(): Observable<Producto[]> {
     return this.http.get<BackendPage<BackendProducto> | BackendProducto[]>(

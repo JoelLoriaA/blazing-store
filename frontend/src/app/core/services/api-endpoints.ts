@@ -37,6 +37,7 @@ export const API_ENDPOINTS = {
     colores: '/catalogos/colores',
     generos: '/catalogos/generos',
     condiciones: '/catalogos/condiciones',
+    impuesto: '/catalogos/impuesto',
   },
 
   carrito: {

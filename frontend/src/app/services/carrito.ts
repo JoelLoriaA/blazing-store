@@ -102,7 +102,7 @@ export class CarritoService {
     const subtotal = Number(respuesta?.subtotal ?? subtotalCalculado);
     const impuesto = Number(respuesta?.impuesto ?? respuesta?.impuestoTotal ?? 0);
     const costoEnvio = Number(respuesta?.costoEnvio ?? respuesta?.envio ?? 0);
-    const total = Number(respuesta?.total ?? subtotal + impuesto + costoEnvio);
+    const total = subtotal + impuesto;
 
     return {
       items,

@@ -165,6 +165,22 @@
             } @else {
               <p class="selection-note">Agregue una URL si desea guardar imagen principal con el producto.</p>
             }
+            @if (seleccionado()?.imagenes?.length) {
+              <div class="imagen-list">
+                @for (img of seleccionado()!.imagenes; track img.idImagen) {
+                  <div class="imagen-row">
+                    <img class="imagen-thumb" [src]="img.urlImagen" [alt]="'Imagen ' + img.idImagen">
+                    @if (img.principal) {
+                      <span class="imagen-badge">Principal</span>
+                    }
+                    <button class="ghost-action danger" type="button"
+                      (click)="eliminarImagen(img.idImagen)" [disabled]="guardando()">
+                      Eliminar
+                    </button>
+                  </div>
+                }
+              </div>
+            }
             <form class="admin-form" [formGroup]="imagenForm">
               <input class="admin-control" type="url" placeholder="URL de imagen" formControlName="urlImagen">
               <label class="admin-check">

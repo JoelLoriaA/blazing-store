@@ -199,6 +199,14 @@ export class AdminProductos {
     });
   }
 
+  protected eliminarImagen(idImagen: number): void {
+    this.guardando.set(true);
+    this.adminService.eliminarImagen(idImagen).subscribe({
+      next: (productos) => this.actualizarLista(productos, 'Imagen eliminada.'),
+      error: () => this.finalizarError('No pudimos eliminar la imagen.'),
+    });
+  }
+
   protected guardarImagen(): void {
     this.imagenForm.markAllAsTouched();
     if (this.imagenForm.invalid) {

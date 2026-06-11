@@ -131,6 +131,15 @@ export class ProductoDetalle {
     );
   });
 
+  protected readonly precioVariante = computed<number | undefined>(() => {
+    const variante = this.varianteSeleccionada();
+    if (!variante) return undefined;
+    const producto = this.producto();
+    if (!producto?.tieneImpuesto) return variante.precio;
+    const tasa = this.productoService.tasaImpuesto();
+    return variante.precio * (1 + tasa);
+  });
+
   protected readonly botonCarritoDeshabilitado = computed(() => {
     const variante = this.varianteSeleccionada();
 

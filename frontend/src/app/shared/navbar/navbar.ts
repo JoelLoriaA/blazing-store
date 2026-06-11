@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject } from '@angular/core';
+import { Component, DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
@@ -22,6 +22,7 @@ export class Navbar {
   readonly adminAutenticado = this.auth.adminAutenticado;
   readonly clienteAutenticado = this.auth.clienteAutenticado;
   readonly nombreSesion = this.auth.nombreSesion;
+  readonly cantidadCarrito = computed(() => this.carritoService.carrito().items.length);
 
   constructor() {
     this.router.events

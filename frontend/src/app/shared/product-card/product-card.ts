@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ImagenProducto } from '../../core/models/imagen-producto.model';
 import { Producto } from '../../core/models/producto.model';
+import { ProductoService } from '../../services/producto';
 
 @Component({
   selector: 'app-product-card',
@@ -14,6 +15,7 @@ import { Producto } from '../../core/models/producto.model';
 export class ProductCard {
   readonly producto = input.required<Producto>();
   protected readonly imagenConError = signal(false);
+  private readonly productoService = inject(ProductoService);
 
   protected readonly imagenPrincipal = computed<ImagenProducto | undefined>(() => {
     const imagenes = this.producto().imagenes;
@@ -44,7 +46,13 @@ export class ProductCard {
       return undefined;
     }
 
-    return Math.min(...preciosDisponibles);
+    const precioBase = Math.min(...preciosDisponibles);
+    if (!this.producto().tieneImpuesto) {
+      return precioBase;
+    }
+
+    const tasa = this.productoService.tasaImpuesto();
+    return precioBase * (1 + tasa);
   });
 
   protected readonly stockTotal = computed(() =>
