@@ -5,6 +5,7 @@ import com.blazing.blazingstore.data.ColorData;
 import com.blazing.blazingstore.data.CondicionProductoData;
 import com.blazing.blazingstore.data.GeneroProductoData;
 import com.blazing.blazingstore.data.MarcaData;
+import com.blazing.blazingstore.data.ParametroSistemaData;
 import com.blazing.blazingstore.data.TallaData;
 import com.blazing.blazingstore.domain.Categoria;
 import com.blazing.blazingstore.domain.Color;
@@ -16,7 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class CatalogoBusiness {
@@ -38,6 +41,18 @@ public class CatalogoBusiness {
 
     @Autowired
     private CondicionProductoData condicionProductoData;
+
+    @Autowired
+    private ParametroSistemaData parametroSistemaData;
+
+    // ----- Impuesto -----
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> obtenerTasaImpuesto() {
+        String valor = parametroSistemaData.findByNombre("IMPUESTO_VENTA")
+            .map(p -> p.getValor()).orElse("0");
+        return Map.of("tasaImpuesto", new BigDecimal(valor));
+    }
 
     // ----- Marca -----
 

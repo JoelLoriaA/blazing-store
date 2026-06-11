@@ -1,6 +1,7 @@
 package com.blazing.blazingstore.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -35,6 +36,7 @@ public class Cliente {
 
     // Un cliente puede tener múltiples órdenes
     @OneToMany(mappedBy = "cliente")
+    @JsonManagedReference("cliente-ordenes")
     private List<Orden> ordenes;
 
     public Cliente() {}

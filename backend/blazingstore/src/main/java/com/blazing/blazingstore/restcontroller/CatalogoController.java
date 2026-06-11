@@ -49,6 +49,15 @@ public class CatalogoController {
         return ResponseEntity.ok(catalogoBusiness.listarCondiciones());
     }
 
+    @GetMapping("/catalogos/impuesto")
+    public ResponseEntity<?> tasaImpuesto() {
+        try {
+            return ResponseEntity.ok(catalogoBusiness.obtenerTasaImpuesto());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
+        }
+    }
+
     // ──────── ADMIN: MARCAS ────────
 
     @PostMapping("/admin/catalogos/marcas")
