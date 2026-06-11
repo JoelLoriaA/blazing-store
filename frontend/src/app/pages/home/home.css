@@ -190,6 +190,8 @@
 .arrival-media,
 .category-image {
   aspect-ratio: 4 / 3;
+  object-fit: cover;
+  width: 100%;
 }
 
 .arrival-info,

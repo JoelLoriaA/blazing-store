@@ -10,6 +10,8 @@ interface FeaturedCategory {
   readonly name: string;
   readonly description: string;
   readonly queryCategory: string;
+  readonly imageUrl: string;
+  readonly imagePosition?: string;
 }
 
 @Component({
@@ -37,16 +39,20 @@ export class Home {
       name: 'Ropa',
       description: 'Hoodies, camisetas y capas urbanas con presencia limpia.',
       queryCategory: 'Ropa',
+      imageUrl: '/images/home/ropa.jpg',
     },
     {
       name: 'Calzado',
       description: 'Siluetas seleccionadas para completar rotaciones premium.',
       queryCategory: 'Calzado',
+      imageUrl: '/images/home/calzado.jpg',
+      imagePosition: 'center 75%',
     },
     {
       name: 'Accesorios',
       description: 'Detalles funcionales para cerrar cada outfit con intencion.',
       queryCategory: 'Accesorios',
+      imageUrl: '/images/home/accesorios.jpg',
     },
   ];
 }

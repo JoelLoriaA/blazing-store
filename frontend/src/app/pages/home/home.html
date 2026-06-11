@@ -89,7 +89,7 @@
           [queryParams]="{ categoria: category.queryCategory }"
           data-testid="featured-category"
         >
-          <div class="category-image blazing-placeholder"></div>
+          <img class="category-image" [src]="category.imageUrl" [alt]="category.name" [style.object-position]="category.imagePosition ?? 'center'">
           <div class="category-content">
             <h3>{{ category.name }}</h3>
             <p>{{ category.description }}</p>
