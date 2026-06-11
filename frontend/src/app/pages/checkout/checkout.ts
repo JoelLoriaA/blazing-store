@@ -80,6 +80,11 @@ export class Checkout {
   protected readonly items = computed(() => this.carrito().items);
   protected readonly hayItems = computed(() => this.items().length > 0);
   protected readonly hayDirecciones = computed(() => this.direcciones().length > 0);
+  protected readonly mostrarFormDireccion = signal(false);
+  protected readonly totalConEnvio = computed(() => {
+    const c = this.carrito();
+    return c.subtotal + c.impuesto + c.costoEnvio;
+  });
 
   constructor() {
     this.cargarCarrito();
@@ -136,6 +141,7 @@ export class Checkout {
         this.direcciones.set(direcciones);
         this.seleccionarDireccionPreferida(direcciones, dto);
         this.guardandoDireccion.set(false);
+        this.mostrarFormDireccion.set(false);
         this.mensajeDireccion.set('Direccion guardada.');
         this.direccionForm.reset({
           provincia: '',

@@ -25,7 +25,7 @@
         </div>
         <div>
           <dt>Total</dt>
-          <dd>{{ formatoPrecio(orden.total || carrito().total) }}</dd>
+          <dd>{{ formatoPrecio(orden.total || totalConEnvio()) }}</dd>
         </div>
       </dl>
       <a class="btn btn-light" routerLink="/catalogo">Volver al catalogo</a>
@@ -153,6 +153,54 @@
               {{ procesando() ? 'Procesando' : 'Confirmar compra' }}
             </button>
           </form>
+
+          <button
+            class="checkout-add-direccion"
+            type="button"
+            (click)="mostrarFormDireccion.set(!mostrarFormDireccion())"
+          >
+            {{ mostrarFormDireccion() ? 'Cancelar' : '+ Agregar nueva dirección' }}
+          </button>
+
+          @if (mostrarFormDireccion()) {
+            <form
+              [formGroup]="direccionForm"
+              (ngSubmit)="crearDireccion()"
+              aria-label="Formulario nueva direccion"
+              class="checkout-nueva-direccion"
+            >
+              <div class="form-field">
+                <label class="form-label" for="provincia2">Provincia</label>
+                <input id="provincia2" class="form-control checkout-control" type="text" formControlName="provincia">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="canton2">Canton</label>
+                <input id="canton2" class="form-control checkout-control" type="text" formControlName="canton">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="distrito2">Distrito</label>
+                <input id="distrito2" class="form-control checkout-control" type="text" formControlName="distrito">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="detalle2">Detalle</label>
+                <input id="detalle2" class="form-control checkout-control" type="text" formControlName="detalle">
+              </div>
+              <label class="principal-check">
+                <input type="checkbox" formControlName="principal">
+                Usar como dirección principal
+              </label>
+              @if (mensajeDireccion()) {
+                <p class="checkout-message">{{ mensajeDireccion() }}</p>
+              }
+              <button
+                class="btn btn-light checkout-button"
+                type="submit"
+                [disabled]="guardandoDireccion()"
+              >
+                {{ guardandoDireccion() ? 'Guardando' : 'Guardar dirección' }}
+              </button>
+            </form>
+          }
         }
       </div>
 
@@ -192,7 +240,7 @@
           }
           <div class="summary-total">
             <dt>Total</dt>
-            <dd>{{ formatoPrecio(carrito().total) }}</dd>
+            <dd>{{ formatoPrecio(totalConEnvio()) }}</dd>
           </div>
         </dl>
       </aside>
