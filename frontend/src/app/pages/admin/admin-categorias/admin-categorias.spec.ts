@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { API_BASE_URL } from '../../../core/services/api-config';
 import { AdminCategorias } from './admin-categorias';
 
@@ -12,6 +13,8 @@ describe('AdminCategorias', () => {
   let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
+    window.localStorage.clear();
+
     await TestBed.configureTestingModule({
       imports: [AdminCategorias],
       providers: [
@@ -33,6 +36,7 @@ describe('AdminCategorias', () => {
   });
 
   afterEach(() => {
+    window.localStorage.clear();
     httpTesting.verify();
   });
 
@@ -43,6 +47,17 @@ describe('AdminCategorias', () => {
   it('renders category maintenance data', () => {
     expect(fixture.nativeElement.textContent).toContain('Categorias');
     expect(fixture.nativeElement.textContent).toContain('Calzado');
+  });
+
+  it('renders category maintenance labels in English when language changes', () => {
+    const i18n = TestBed.inject(I18nService);
+
+    i18n.cambiarIdioma('en');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Categories');
+    expect(fixture.nativeElement.textContent).toContain('New category');
+    expect(fixture.nativeElement.textContent).toContain('Actions');
   });
 
   it('shows a visible success message when a category is deleted', async () => {

@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { Categoria } from '../../../core/models/categoria.model';
 import { AdminService } from '../../../services/admin';
 
@@ -13,6 +14,7 @@ import { AdminService } from '../../../services/admin';
 })
 export class AdminCategorias {
   private readonly adminService = inject(AdminService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly categorias = signal<Categoria[]>([]);
   protected readonly seleccionada = signal<Categoria | null>(null);
@@ -42,7 +44,7 @@ export class AdminCategorias {
   protected guardar(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
-      this.mostrarError('Ingrese el nombre de la categoria.');
+      this.mostrarError(this.i18n.t('admin.categories.nameRequired'));
       return;
     }
 
@@ -51,9 +53,9 @@ export class AdminCategorias {
       next: (categorias) => {
         this.categorias.set(categorias);
         this.nueva();
-        this.mostrarExito('Categoria guardada.');
+        this.mostrarExito(this.i18n.t('admin.categories.saved'));
       },
-      error: () => this.mostrarError('No pudimos guardar la categoria.'),
+      error: () => this.mostrarError(this.i18n.t('admin.categories.saveError')),
     });
   }
 
@@ -61,16 +63,16 @@ export class AdminCategorias {
     this.adminService.eliminarCategoria(categoria.idCategoria).subscribe({
       next: (categorias) => {
         this.categorias.set(categorias);
-        this.mostrarExito('Categoria eliminada exitosamente.');
+        this.mostrarExito(this.i18n.t('admin.categories.deleted'));
       },
-      error: () => this.mostrarError('No pudimos eliminar la categoria.'),
+      error: () => this.mostrarError(this.i18n.t('admin.categories.deleteError')),
     });
   }
 
   private cargar(): void {
     this.adminService.listarCategorias().subscribe({
       next: (categorias) => this.categorias.set(categorias),
-      error: () => this.mostrarError('No pudimos cargar categorias.'),
+      error: () => this.mostrarError(this.i18n.t('admin.categories.loadError')),
     });
   }
 

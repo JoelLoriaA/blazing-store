@@ -25,6 +25,7 @@ describe('Catalogo', () => {
     component = fixture.componentInstance;
     httpTesting = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    httpTesting.expectOne(`${API_BASE_URL}/catalogos/impuesto`).flush({ tasaImpuesto: 13 });
     httpTesting.expectOne(`${API_BASE_URL}/productos`).flush({
       content: backendProductos(),
     });

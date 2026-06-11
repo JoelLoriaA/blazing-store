@@ -1,50 +1,50 @@
 <section class="checkout-page">
   <div class="checkout-hero">
     <div>
-      <p class="checkout-eyebrow mb-2">Compra en linea</p>
-      <h1 class="checkout-title mb-3">Checkout</h1>
+      <p class="checkout-eyebrow mb-2">{{ i18n.t('checkout.eyebrow') }}</p>
+      <h1 class="checkout-title mb-3">{{ i18n.t('checkout.title') }}</h1>
       <p class="checkout-copy mb-0">
-        Confirma el carrito backend y selecciona una direccion registrada para crear la compra.
+        {{ i18n.t('checkout.copy') }}
       </p>
     </div>
   </div>
 
   @if (cargando()) {
     <div class="checkout-empty">
-      <p class="checkout-eyebrow mb-2">Cargando</p>
-      <h2>Consultando carrito</h2>
+      <p class="checkout-eyebrow mb-2">{{ i18n.t('cart.loading.eyebrow') }}</p>
+      <h2>{{ i18n.t('checkout.loading.title') }}</h2>
     </div>
   } @else if (ordenResultado(); as orden) {
     <div class="checkout-result">
-      <p class="checkout-eyebrow mb-2">Compra registrada</p>
+      <p class="checkout-eyebrow mb-2">{{ i18n.t('checkout.result.eyebrow') }}</p>
       <h2>Orden #{{ orden.idOrden }}</h2>
       <dl>
         <div>
-          <dt>Estado</dt>
-          <dd>{{ orden.estado || 'Registrada' }}</dd>
+          <dt>{{ i18n.t('checkout.result.status') }}</dt>
+          <dd>{{ orden.estado || i18n.t('checkout.result.registered') }}</dd>
         </div>
         <div>
-          <dt>Total</dt>
+          <dt>{{ i18n.t('cart.total') }}</dt>
           <dd>{{ formatoPrecio(orden.total || totalConEnvio()) }}</dd>
         </div>
       </dl>
-      <a class="btn btn-light" routerLink="/catalogo">Volver al catalogo</a>
+      <a class="btn btn-light" routerLink="/catalogo">{{ i18n.t('cart.backCatalog') }}</a>
     </div>
   } @else if (hayItems()) {
     <div class="checkout-layout">
       <div class="checkout-panel">
         <div class="panel-heading">
-          <span>Direccion de envio</span>
+          <span>{{ i18n.t('checkout.address.title') }}</span>
         </div>
 
         @if (cargandoDirecciones()) {
-          <p class="field-help">Cargando direcciones registradas.</p>
+          <p class="field-help">{{ i18n.t('checkout.address.loading') }}</p>
         } @else if (!hayDirecciones()) {
           <div class="checkout-empty checkout-empty-inline">
-            <p class="checkout-eyebrow mb-2">Direccion requerida</p>
-            <h2>No hay direcciones registradas.</h2>
+            <p class="checkout-eyebrow mb-2">{{ i18n.t('checkout.address.required') }}</p>
+            <h2>{{ i18n.t('checkout.address.empty') }}</h2>
             <p>
-              Registra una direccion para continuar con el checkout.
+              {{ i18n.t('checkout.address.empty.copy') }}
             </p>
           </div>
 
@@ -55,7 +55,7 @@
             data-testid="direccion-form"
           >
             <div class="form-field">
-              <label class="form-label" for="provincia">Provincia</label>
+              <label class="form-label" for="provincia">{{ i18n.t('checkout.address.province') }}</label>
               <input
                 id="provincia"
                 class="form-control checkout-control"
@@ -66,7 +66,7 @@
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="canton">Canton</label>
+              <label class="form-label" for="canton">{{ i18n.t('checkout.address.canton') }}</label>
               <input
                 id="canton"
                 class="form-control checkout-control"
@@ -77,7 +77,7 @@
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="distrito">Distrito</label>
+              <label class="form-label" for="distrito">{{ i18n.t('checkout.address.district') }}</label>
               <input
                 id="distrito"
                 class="form-control checkout-control"
@@ -88,7 +88,7 @@
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="detalle">Detalle</label>
+              <label class="form-label" for="detalle">{{ i18n.t('checkout.address.detail') }}</label>
               <input
                 id="detalle"
                 class="form-control checkout-control"
@@ -100,7 +100,7 @@
 
             <label class="principal-check">
               <input type="checkbox" formControlName="principal">
-              Usar como direccion principal
+              {{ i18n.t('checkout.address.main') }}
             </label>
 
             @if (mensajeDireccion()) {
@@ -112,7 +112,7 @@
               type="submit"
               [disabled]="guardandoDireccion()"
             >
-              {{ guardandoDireccion() ? 'Guardando' : 'Guardar direccion' }}
+              {{ guardandoDireccion() ? i18n.t('checkout.address.saving') : i18n.t('checkout.address.save') }}
             </button>
           </form>
         } @else {
@@ -123,7 +123,7 @@
             data-testid="checkout-form"
           >
             <div class="form-field">
-              <label class="form-label" for="idDireccion">Direccion registrada</label>
+              <label class="form-label" for="idDireccion">{{ i18n.t('checkout.address.registered') }}</label>
               <select
                 id="idDireccion"
                 class="form-select checkout-control"
@@ -137,7 +137,7 @@
                 }
               </select>
               <p class="field-help">
-                El checkout enviara el idDireccion de la direccion seleccionada.
+                {{ i18n.t('checkout.address.help') }}
               </p>
             </div>
 
@@ -150,7 +150,7 @@
               type="submit"
               [disabled]="procesando()"
             >
-              {{ procesando() ? 'Procesando' : 'Confirmar compra' }}
+              {{ procesando() ? i18n.t('checkout.processing') : i18n.t('checkout.confirm') }}
             </button>
           </form>
 
@@ -159,7 +159,7 @@
             type="button"
             (click)="mostrarFormDireccion.set(!mostrarFormDireccion())"
           >
-            {{ mostrarFormDireccion() ? 'Cancelar' : '+ Agregar nueva dirección' }}
+            {{ mostrarFormDireccion() ? i18n.t('checkout.address.cancel') : i18n.t('checkout.address.add') }}
           </button>
 
           @if (mostrarFormDireccion()) {
@@ -170,24 +170,24 @@
               class="checkout-nueva-direccion"
             >
               <div class="form-field">
-                <label class="form-label" for="provincia2">Provincia</label>
+                <label class="form-label" for="provincia2">{{ i18n.t('checkout.address.province') }}</label>
                 <input id="provincia2" class="form-control checkout-control" type="text" formControlName="provincia">
               </div>
               <div class="form-field">
-                <label class="form-label" for="canton2">Canton</label>
+                <label class="form-label" for="canton2">{{ i18n.t('checkout.address.canton') }}</label>
                 <input id="canton2" class="form-control checkout-control" type="text" formControlName="canton">
               </div>
               <div class="form-field">
-                <label class="form-label" for="distrito2">Distrito</label>
+                <label class="form-label" for="distrito2">{{ i18n.t('checkout.address.district') }}</label>
                 <input id="distrito2" class="form-control checkout-control" type="text" formControlName="distrito">
               </div>
               <div class="form-field">
-                <label class="form-label" for="detalle2">Detalle</label>
+                <label class="form-label" for="detalle2">{{ i18n.t('checkout.address.detail') }}</label>
                 <input id="detalle2" class="form-control checkout-control" type="text" formControlName="detalle">
               </div>
               <label class="principal-check">
                 <input type="checkbox" formControlName="principal">
-                Usar como dirección principal
+                {{ i18n.t('checkout.address.main') }}
               </label>
               @if (mensajeDireccion()) {
                 <p class="checkout-message">{{ mensajeDireccion() }}</p>
@@ -197,16 +197,16 @@
                 type="submit"
                 [disabled]="guardandoDireccion()"
               >
-                {{ guardandoDireccion() ? 'Guardando' : 'Guardar dirección' }}
+                {{ guardandoDireccion() ? i18n.t('checkout.address.saving') : i18n.t('checkout.address.save') }}
               </button>
             </form>
           }
         }
       </div>
 
-      <aside class="checkout-summary" aria-label="Resumen de compra">
-        <p class="checkout-eyebrow mb-2">Resumen</p>
-        <h2>Total del carrito</h2>
+      <aside class="checkout-summary" [attr.aria-label]="i18n.t('checkout.summary')">
+        <p class="checkout-eyebrow mb-2">{{ i18n.t('checkout.summary') }}</p>
+        <h2>{{ i18n.t('checkout.cartTotal') }}</h2>
 
         <div class="checkout-lines">
           @for (item of items(); track item.idCarritoItem) {
@@ -225,21 +225,21 @@
 
         <dl class="summary-list">
           <div>
-            <dt>Subtotal</dt>
+            <dt>{{ i18n.t('cart.subtotal') }}</dt>
             <dd>{{ formatoPrecio(carrito().subtotal) }}</dd>
           </div>
           <div>
-            <dt>Impuesto</dt>
+            <dt>{{ i18n.t('cart.tax') }}</dt>
             <dd>{{ formatoPrecio(carrito().impuesto) }}</dd>
           </div>
           @if (carrito().costoEnvio > 0) {
             <div>
-              <dt>Envio</dt>
+              <dt>{{ i18n.t('cart.shipping') }}</dt>
               <dd>{{ formatoPrecio(carrito().costoEnvio) }}</dd>
             </div>
           }
           <div class="summary-total">
-            <dt>Total</dt>
+            <dt>{{ i18n.t('cart.total') }}</dt>
             <dd>{{ formatoPrecio(totalConEnvio()) }}</dd>
           </div>
         </dl>
@@ -247,9 +247,9 @@
     </div>
   } @else {
     <div class="checkout-empty">
-      <p class="checkout-eyebrow mb-2">Sin items</p>
-      <h2>No hay productos para checkout</h2>
-      <a class="btn btn-light" routerLink="/catalogo">Ver catalogo</a>
+      <p class="checkout-eyebrow mb-2">{{ i18n.t('cart.empty.eyebrow') }}</p>
+      <h2>{{ i18n.t('checkout.empty.title') }}</h2>
+      <a class="btn btn-light" routerLink="/catalogo">{{ i18n.t('cart.seeCatalog') }}</a>
     </div>
   }
 </section>

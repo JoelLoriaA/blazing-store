@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { API_BASE_URL } from '../../../core/services/api-config';
 import { AdminProductos } from './admin-productos';
 
@@ -12,6 +13,8 @@ describe('AdminProductos', () => {
   let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
+    window.localStorage.clear();
+
     await TestBed.configureTestingModule({
       imports: [AdminProductos],
       providers: [
@@ -31,6 +34,7 @@ describe('AdminProductos', () => {
   });
 
   afterEach(() => {
+    window.localStorage.clear();
     httpTesting.verify();
   });
 
@@ -47,6 +51,18 @@ describe('AdminProductos', () => {
     expect(host.textContent).toContain('SKU registrados');
   });
 
+  it('renders administrative product labels in English when language changes', () => {
+    const i18n = TestBed.inject(I18nService);
+
+    i18n.cambiarIdioma('en');
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.textContent).toContain('Products');
+    expect(host.textContent).toContain('Search with three or more criteria');
+    expect(host.textContent).toContain('registered SKUs');
+  });
+
   it('shows a visible success message when a product is deleted', async () => {
     const deleteButton = fixture.nativeElement.querySelector('.ghost-action.danger') as HTMLButtonElement;
 
@@ -60,49 +76,54 @@ describe('AdminProductos', () => {
     expect(message.textContent).toContain('Producto eliminado exitosamente.');
   });
 
-  it('keeps a newly created product selected so image and SKU actions are enabled', async () => {
+  it('keeps a newly created product selected after saving its details', async () => {
     setInputValue('.admin-editor input[formControlName="nombre"]', 'Chaqueta Runner');
     setInputValue('.admin-editor textarea[formControlName="descripcion"]', 'Chaqueta liviana');
     setInputValue('.admin-editor input[formControlName="temporada"]', 'Invierno');
     setInputValue('.admin-editor input[formControlName="precioBase"]', '35000');
     setSelectValue('.admin-editor select[formControlName="idMarca"]', 1);
-    setSelectValue('.admin-editor select[formControlName="idCategoria"]', 1);
+    toggleFirstCheckbox('.admin-editor .option-grid input[type="checkbox"]');
     setSelectValue('.admin-editor select[formControlName="idCondicion"]', 1);
     setSelectValue('.admin-editor select[formControlName="idGenero"]', 1);
+    setSelectValue('.admin-subpanel select[formControlName="idTalla"]', 1);
+    setSelectValue('.admin-subpanel select[formControlName="idColor"]', 1);
+    setInputValue('.admin-subpanel input[formControlName="stock"]', '4');
+    setInputValue('.admin-subpanel input[formControlName="costoCompra"]', '18000');
 
-    const saveButton = fixture.nativeElement.querySelector('.admin-editor .admin-button') as HTMLButtonElement;
+    const saveButton = fixture.nativeElement.querySelector('.admin-editor .save-all-button') as HTMLButtonElement;
     saveButton.click();
 
-    httpTesting.expectOne(`${API_BASE_URL}/admin/productos`).flush({ idProducto: 2 });
+    httpTesting.expectOne(`${API_BASE_URL}/admin/productos`).flush(
+      productoFixture({ idProducto: 2, nombre: 'Chaqueta Runner', items: [] })
+    );
+    httpTesting.expectOne(`${API_BASE_URL}/admin/productos/items`).flush({ mensaje: 'SKU creado' });
+    httpTesting.expectOne(`${API_BASE_URL}/productos/buscar`).flush([
+      productoFixture({ idProducto: 2, nombre: 'Chaqueta Runner', items: [] }),
+    ]);
     httpTesting.expectOne(`${API_BASE_URL}/productos/buscar`).flush([
       productoFixture({ idProducto: 2, nombre: 'Chaqueta Runner', items: [] }),
     ]);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const imageButton = buttonByText('Agregar imagen');
-    const skuButton = buttonByText('Guardar SKU');
-    expect(imageButton.disabled).toBe(false);
-    expect(skuButton.disabled).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Producto seleccionado: Chaqueta Runner');
+    expect(saveButton.disabled).toBe(false);
   });
 
   it('renders a client preview link for each product', () => {
-    const previewLink = fixture.nativeElement.querySelector('a[href="/producto/1"]') as HTMLAnchorElement;
+    const previewLink = fixture.nativeElement.querySelector('a[href="/admin/productos/1/ver"]') as HTMLAnchorElement;
 
     expect(previewLink).toBeTruthy();
-    expect(previewLink.textContent).toContain('Ver como cliente');
+    expect(previewLink.textContent).toContain('Ver');
   });
 
-  it('generates an SKU from the selected product, size and color', async () => {
+  it('auto-generates an SKU from the selected product, size and color', async () => {
     const editButton = buttonByText('Editar');
     editButton.click();
     fixture.detectChanges();
 
     setSelectValue('.admin-subpanel select[formControlName="idTalla"]', 1);
     setSelectValue('.admin-subpanel select[formControlName="idColor"]', 1);
-
-    const generateButton = buttonByText('Generar SKU');
-    generateButton.click();
     fixture.detectChanges();
 
     const skuInput = fixture.nativeElement.querySelector('.admin-subpanel input[formControlName="sku"]') as HTMLInputElement;
@@ -117,7 +138,7 @@ describe('AdminProductos', () => {
       { idMarca: 1, nombre: 'Blazing Sport', descripcion: '', activo: true },
     ]);
     httpTesting.expectOne(`${API_BASE_URL}/catalogos/tallas`).flush([
-      { idTalla: 1, nombre: 'US 9', descripcion: '', activo: true },
+      { idTalla: 1, nombre: 'US 9', descripcion: 'Calzado', tipoTalla: 'CALZADO', activo: true },
     ]);
     httpTesting.expectOne(`${API_BASE_URL}/catalogos/colores`).flush([
       { idColor: 1, nombre: 'Negro', codigoHex: '#000000', activo: true },
@@ -175,6 +196,13 @@ describe('AdminProductos', () => {
 
     select.value = `${value}: ${value}`;
     select.dispatchEvent(new Event('change'));
+  }
+
+  function toggleFirstCheckbox(selector: string): void {
+    const checkbox = fixture.nativeElement.querySelector(selector) as HTMLInputElement;
+
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event('change'));
   }
 
   function buttonByText(text: string): HTMLButtonElement {

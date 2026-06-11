@@ -19,6 +19,7 @@ describe('ProductoService', () => {
     });
     service = TestBed.inject(ProductoService);
     httpTesting = TestBed.inject(HttpTestingController);
+    httpTesting.expectOne(`${API_BASE_URL}/catalogos/impuesto`).flush({ tasaImpuesto: 13 });
   });
 
   afterEach(() => {

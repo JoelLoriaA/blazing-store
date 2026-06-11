@@ -7,6 +7,7 @@ import { Carrito } from './pages/carrito/carrito';
 import { Login } from './pages/login/login';
 import { Registro } from './pages/registro/registro';
 import { Checkout } from './pages/checkout/checkout';
+import { Conocenos } from './pages/conocenos/conocenos';
 
 import { AdminProductos } from './pages/admin/admin-productos/admin-productos';
 import { AdminCategorias } from './pages/admin/admin-categorias/admin-categorias';
@@ -23,6 +24,7 @@ export const routes: Routes = [
   { path: 'login', component: Login },
   { path: 'registro', component: Registro },
   { path: 'checkout', component: Checkout },
+  { path: 'conocenos', component: Conocenos },
   { path: 'admin', component: AdminProductos, canActivate: [adminAuthGuard] },
   { path: 'admin/productos', component: AdminProductos, canActivate: [adminAuthGuard] },
   { path: 'admin/productos/:id/ver', component: ProductoDetalle, canActivate: [adminAuthGuard], data: { adminPreview: true } },

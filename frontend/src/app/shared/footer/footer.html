@@ -6,29 +6,30 @@
           BLAZING
         </a>
         <p class="footer-copy mb-0">
-          Ecommerce premium de streetwear, sneakers y piezas urbanas curadas con inventario propio.
+          {{ i18n.t('footer.copy') }}
         </p>
       </div>
 
-      <nav aria-label="Navegacion del footer">
-        <h2 class="footer-heading">Tienda</h2>
+      <nav [attr.aria-label]="i18n.t('footer.shop')">
+        <h2 class="footer-heading">{{ i18n.t('footer.shop') }}</h2>
         <ul class="list-unstyled footer-list mb-0">
-          <li><a routerLink="/catalogo">Catalogo</a></li>
-          <li><a routerLink="/carrito">Carrito</a></li>
+          <li><a routerLink="/catalogo">{{ i18n.t('nav.catalog') }}</a></li>
+          <li><a routerLink="/carrito">{{ i18n.t('nav.cart') }}</a></li>
+          <li><a routerLink="/conocenos">{{ i18n.t('footer.about') }}</a></li>
         </ul>
       </nav>
 
       <div>
-        <h2 class="footer-heading">Soporte</h2>
+        <h2 class="footer-heading">{{ i18n.t('footer.support') }}</h2>
         <ul class="list-unstyled footer-list mb-0">
-          <li>Inventario propio</li>
-          <li>Stock real</li>
-          <li>Atencion directa</li>
+          <li>{{ i18n.t('footer.ownedInventory') }}</li>
+          <li>{{ i18n.t('footer.realStock') }}</li>
+          <li>{{ i18n.t('footer.directSupport') }}</li>
         </ul>
       </div>
 
       <div>
-        <h2 class="footer-heading">Resumen</h2>
+        <h2 class="footer-heading">{{ i18n.t('footer.summary') }}</h2>
         <ul class="list-unstyled footer-list mb-0">
           <li>Streetwear</li>
           <li>Sneakers</li>
@@ -39,7 +40,7 @@
 
     <div class="footer-bottom">
       <span>Blazing Store</span>
-      <span>Urban minimal ecommerce.</span>
+      <span>{{ i18n.t('footer.tagline') }}</span>
     </div>
   </div>
 </footer>

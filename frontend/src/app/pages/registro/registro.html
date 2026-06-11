@@ -1,23 +1,23 @@
 <section class="register-page">
   <div class="register-hero">
     <div>
-      <p class="register-eyebrow mb-2">Cuenta cliente</p>
-      <h1 class="register-title mb-3">Crear cuenta</h1>
+      <p class="register-eyebrow mb-2">{{ i18n.t('register.eyebrow') }}</p>
+      <h1 class="register-title mb-3">{{ i18n.t('register.title') }}</h1>
       <p class="register-copy mb-0">
-        Registra tu nombre y correo para iniciar sesion como cliente y poder agregar productos al carrito.
+        {{ i18n.t('register.copy') }}
       </p>
     </div>
   </div>
 
   <div class="register-layout">
-    <form class="register-panel" [formGroup]="registroForm" (ngSubmit)="crearCuenta()" aria-label="Formulario de registro">
+    <form class="register-panel" [formGroup]="registroForm" (ngSubmit)="crearCuenta()" [attr.aria-label]="i18n.t('register.title')">
       <div class="panel-heading">
-        <span>Datos del cliente</span>
-        <a routerLink="/login">Ya tengo cuenta</a>
+        <span>{{ i18n.t('register.form.title') }}</span>
+        <a routerLink="/login">{{ i18n.t('register.haveAccount') }}</a>
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="nombre">Nombre</label>
+        <label class="form-label" for="nombre">{{ i18n.t('register.name') }}</label>
         <input
           id="nombre"
           class="form-control register-control"
@@ -29,12 +29,12 @@
         >
 
         @if (registroForm.controls.nombre.touched && registroForm.controls.nombre.invalid) {
-          <p class="field-error">Ingresa tu nombre.</p>
+          <p class="field-error">{{ i18n.t('register.name.error') }}</p>
         }
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="correo">Correo</label>
+        <label class="form-label" for="correo">{{ i18n.t('register.email') }}</label>
         <input
           id="correo"
           class="form-control register-control"
@@ -46,12 +46,12 @@
         >
 
         @if (registroForm.controls.correo.touched && registroForm.controls.correo.invalid) {
-          <p class="field-error">Ingresa un correo valido.</p>
+          <p class="field-error">{{ i18n.t('register.email.error') }}</p>
         }
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="cedula">Cedula</label>
+        <label class="form-label" for="cedula">{{ i18n.t('register.id') }}</label>
         <input
           id="cedula"
           class="form-control register-control"
@@ -63,12 +63,12 @@
         >
 
         @if (registroForm.controls.cedula.touched && registroForm.controls.cedula.invalid) {
-          <p class="field-error">Ingresa tu cedula.</p>
+          <p class="field-error">{{ i18n.t('register.id.error') }}</p>
         }
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="telefono">Telefono</label>
+        <label class="form-label" for="telefono">{{ i18n.t('register.phone') }}</label>
         <input
           id="telefono"
           class="form-control register-control"
@@ -80,42 +80,42 @@
         >
 
         @if (registroForm.controls.telefono.touched && registroForm.controls.telefono.invalid) {
-          <p class="field-error">Ingresa tu telefono.</p>
+          <p class="field-error">{{ i18n.t('register.phone.error') }}</p>
         }
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="password">Contrasena</label>
+        <label class="form-label" for="password">{{ i18n.t('register.password') }}</label>
         <input
           id="password"
           class="form-control register-control"
           type="password"
           formControlName="password"
           autocomplete="new-password"
-          placeholder="Minimo 3 caracteres"
+          [placeholder]="i18n.t('register.password.placeholder')"
           data-testid="registro-password"
         >
 
         @if (registroForm.controls.password.touched && registroForm.controls.password.invalid) {
-          <p class="field-error">Ingresa una contrasena.</p>
+          <p class="field-error">{{ i18n.t('register.password.error') }}</p>
         }
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="confirmarPassword">Confirmar contrasena</label>
+        <label class="form-label" for="confirmarPassword">{{ i18n.t('register.confirm') }}</label>
         <input
           id="confirmarPassword"
           class="form-control register-control"
           type="password"
           formControlName="confirmarPassword"
           autocomplete="new-password"
-          placeholder="Repite la contrasena"
+          [placeholder]="i18n.t('register.confirm.placeholder')"
           data-testid="registro-confirmar"
         >
       </div>
 
       <button class="btn btn-light register-button" type="submit" data-testid="registro-submit">
-        Crear cuenta
+        {{ i18n.t('register.submit') }}
       </button>
 
       @if (mensaje()) {
@@ -129,10 +129,10 @@
       <div class="info-media blazing-placeholder" aria-hidden="true"></div>
 
       <div class="info-block">
-        <p class="register-eyebrow mb-2">Acceso cliente</p>
-        <h2>Hola, cliente</h2>
+        <p class="register-eyebrow mb-2">{{ i18n.t('register.info.eyebrow') }}</p>
+        <h2>{{ i18n.t('register.info.title') }}</h2>
         <p>
-          Tu cuenta se registra en la base de datos y luego inicia sesion para mostrar tu saludo y habilitar el carrito.
+          {{ i18n.t('register.info.copy') }}
         </p>
       </div>
     </aside>

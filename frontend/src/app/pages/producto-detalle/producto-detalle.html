@@ -1,7 +1,7 @@
 @if (producto(); as productoActual) {
   <section class="product-detail">
     <a class="back-link d-inline-flex mb-4" [routerLink]="esVistaAdmin ? '/admin/productos' : '/catalogo'">
-      {{ esVistaAdmin ? 'Volver a productos' : 'Volver al catalogo' }}
+      {{ esVistaAdmin ? i18n.t('detail.back.admin') : i18n.t('detail.back.catalog') }}
     </a>
 
     <div class="detail-layout">
@@ -52,7 +52,7 @@
         <div class="detail-tags mb-4">
           <span>{{ productoActual.categoria.nombre }}</span>
           @if (productoActual.tieneImpuesto) {
-            <span>Incluye impuesto</span>
+            <span>{{ i18n.t('detail.tax') }}</span>
           }
         </div>
 
@@ -60,17 +60,17 @@
           {{ productoActual.descripcion }}
         </p>
 
-        <form class="variant-panel" [formGroup]="seleccionForm" aria-label="Seleccion de variante">
+        <form class="variant-panel" [formGroup]="seleccionForm" [attr.aria-label]="i18n.t('detail.variant.label')">
           <div class="row g-3">
             <div class="col-12 col-sm-6">
-              <label class="form-label" for="selector-talla">Talla</label>
+              <label class="form-label" for="selector-talla">{{ i18n.t('detail.size') }}</label>
               <select
                 id="selector-talla"
                 class="form-select detail-control"
                 formControlName="talla"
                 data-testid="selector-talla"
               >
-                <option value="">Selecciona talla</option>
+                <option value="">{{ i18n.t('detail.size.select') }}</option>
                 @for (talla of tallasDisponibles(); track talla) {
                   <option [value]="talla">{{ talla }}</option>
                 }
@@ -78,14 +78,14 @@
             </div>
 
             <div class="col-12 col-sm-6">
-              <label class="form-label" for="selector-color">Color</label>
+              <label class="form-label" for="selector-color">{{ i18n.t('detail.color') }}</label>
               <select
                 id="selector-color"
                 class="form-select detail-control"
                 formControlName="color"
                 data-testid="selector-color"
               >
-                <option value="">Selecciona color</option>
+                <option value="">{{ i18n.t('detail.color.select') }}</option>
                 @for (color of coloresDisponibles(); track color) {
                   <option [value]="color">{{ color }}</option>
                 }
@@ -96,11 +96,11 @@
 
         <div class="purchase-panel mt-4">
           <div>
-            <span class="price-label">Precio de variante</span>
+            <span class="price-label">{{ i18n.t('detail.price') }}</span>
             @if (varianteSeleccionada()) {
               <strong class="detail-price">{{ formatoPrecio(precioVariante()!) }}</strong>
             } @else {
-              <strong class="detail-price detail-price-muted">Pendiente</strong>
+              <strong class="detail-price detail-price-muted">{{ i18n.t('detail.pending') }}</strong>
             }
           </div>
 
@@ -117,7 +117,7 @@
             [disabled]="botonCarritoDeshabilitado()"
             (click)="agregarAlCarrito()"
           >
-            Agregar al carrito
+            {{ i18n.t('detail.addCart') }}
           </button>
         }
 
@@ -131,18 +131,18 @@
           <div class="login-dialog-backdrop" role="presentation" (click)="cerrarLoginDialog()">
             <div class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="login-dialog-title" (click)="$event.stopPropagation()">
               <div class="dialog-heading">
-                <span>Cuenta cliente</span>
+                <span>{{ i18n.t('detail.login.account') }}</span>
                 <button class="dialog-close" type="button" aria-label="Cerrar" (click)="cerrarLoginDialog()">x</button>
               </div>
 
-              <h2 id="login-dialog-title">Inicia sesion</h2>
+              <h2 id="login-dialog-title">{{ i18n.t('detail.login.title') }}</h2>
               <p>
-                Para agregar este producto al carrito necesitamos saber quien esta comprando.
+                {{ i18n.t('detail.login.copy') }}
               </p>
 
               <form class="dialog-form" [formGroup]="loginRapidoForm" (ngSubmit)="iniciarSesionRapida()">
                 <div class="form-field">
-                  <label class="form-label" for="loginRapidoCorreo">Correo</label>
+                  <label class="form-label" for="loginRapidoCorreo">{{ i18n.t('detail.login.email') }}</label>
                   <input
                     id="loginRapidoCorreo"
                     class="form-control detail-control"
@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="form-field">
-                  <label class="form-label" for="loginRapidoPassword">Contrasena</label>
+                  <label class="form-label" for="loginRapidoPassword">{{ i18n.t('detail.login.password') }}</label>
                   <input
                     id="loginRapidoPassword"
                     class="form-control detail-control"
@@ -172,12 +172,12 @@
                 }
 
                 <button class="btn btn-light dialog-submit" type="submit" data-testid="login-rapido-submit">
-                  Iniciar sesion y agregar
+                  {{ i18n.t('detail.login.submit') }}
                 </button>
               </form>
 
               <a class="dialog-link" routerLink="/registro">
-                Crear cuenta nueva
+                {{ i18n.t('detail.login.create') }}
               </a>
             </div>
           </div>
@@ -187,13 +187,13 @@
   </section>
 } @else if (producto() === undefined) {
   <section class="not-found-state text-center">
-    <p class="detail-eyebrow mb-2">Sin resultados</p>
-    <h1>Producto no encontrado</h1>
+    <p class="detail-eyebrow mb-2">{{ i18n.t('detail.notFound.eyebrow') }}</p>
+    <h1>{{ i18n.t('detail.notFound.title') }}</h1>
     <p>
-      El producto que buscas no esta disponible en la seleccion actual de Blazing.
+      {{ i18n.t('detail.notFound.copy') }}
     </p>
     <a class="btn btn-light not-found-action" routerLink="/catalogo">
-      Volver al catalogo
+      {{ i18n.t('detail.back.catalog') }}
     </a>
   </section>
 }

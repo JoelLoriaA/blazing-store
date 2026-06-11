@@ -1,7 +1,7 @@
 <div class="top-strip">
   <div class="container d-flex justify-content-between gap-3">
-    <span>Envio gratuito en pedidos seleccionados</span>
-    <span>Nueva seleccion cada semana</span>
+    <span>{{ i18n.t('nav.freeShipping') }}</span>
+    <span>{{ i18n.t('nav.weeklySelection') }}</span>
   </div>
 </div>
 
@@ -18,7 +18,7 @@
       data-bs-target="#navbarBlazing"
       aria-controls="navbarBlazing"
       aria-expanded="false"
-      aria-label="Abrir menu"
+      [attr.aria-label]="i18n.t('nav.openMenu')"
     >
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -33,13 +33,19 @@
               routerLinkActive="active"
               [routerLinkActiveOptions]="{ exact: true }"
             >
-              Inicio
+              {{ i18n.t('nav.home') }}
             </a>
           </li>
 
           <li class="nav-item">
             <a class="nav-link" routerLink="/catalogo" routerLinkActive="active">
-              Catalogo
+              {{ i18n.t('nav.catalog') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/conocenos" routerLinkActive="active">
+              {{ i18n.t('nav.about') }}
             </a>
           </li>
         }
@@ -48,28 +54,28 @@
       <ul class="navbar-nav nav-right align-items-lg-center gap-lg-2">
         @if (adminAutenticado()) {
           <li class="nav-item">
-            <span class="nav-greeting">Hola, {{ nombreSesion() }}</span>
+            <span class="nav-greeting">{{ i18n.t('nav.hello', { name: nombreSesion() }) }}</span>
           </li>
 
           <li class="nav-item">
             <button class="nav-link nav-session" type="button" (click)="cerrarSesion()">
-              Cerrar sesion
+              {{ i18n.t('nav.logout') }}
             </button>
           </li>
         } @else if (clienteAutenticado()) {
           <li class="nav-item">
-            <span class="nav-greeting">Hola, {{ nombreSesion() }}</span>
+            <span class="nav-greeting">{{ i18n.t('nav.hello', { name: nombreSesion() }) }}</span>
           </li>
 
           <li class="nav-item">
             <button class="nav-link nav-session" type="button" (click)="cerrarSesion()">
-              Cerrar sesion
+              {{ i18n.t('nav.logout') }}
             </button>
           </li>
 
           <li class="nav-item">
             <a class="btn nav-cart" routerLink="/carrito">
-              Carrito
+              {{ i18n.t('nav.cart') }}
               @if (cantidadCarrito() > 0) {
                 <span class="nav-cart-badge">{{ cantidadCarrito() }}</span>
               }
@@ -78,19 +84,40 @@
         } @else {
           <li class="nav-item">
             <a class="nav-link" routerLink="/login" routerLinkActive="active">
-              Iniciar sesion
+              {{ i18n.t('nav.login') }}
             </a>
           </li>
 
           <li class="nav-item">
             <a class="btn nav-cart" routerLink="/carrito">
-              Carrito
+              {{ i18n.t('nav.cart') }}
               @if (cantidadCarrito() > 0) {
                 <span class="nav-cart-badge">{{ cantidadCarrito() }}</span>
               }
             </a>
           </li>
         }
+
+        <li class="nav-item">
+          <div class="language-switch" [attr.aria-label]="i18n.t('nav.language')">
+            <button
+              type="button"
+              data-testid="lang-es"
+              [class.active]="idiomaActual() === 'es'"
+              (click)="cambiarIdioma('es')"
+            >
+              ES
+            </button>
+            <button
+              type="button"
+              data-testid="lang-en"
+              [class.active]="idiomaActual() === 'en'"
+              (click)="cambiarIdioma('en')"
+            >
+              EN
+            </button>
+          </div>
+        </li>
       </ul>
     </div>
   </div>

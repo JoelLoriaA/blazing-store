@@ -1,7 +1,7 @@
 <a
   class="product-card h-100"
   [routerLink]="detalleUrl()"
-  [attr.aria-label]="'Ver detalle de ' + producto().nombre"
+  [attr.aria-label]="i18n.t('card.seeDetail') + ' ' + producto().nombre"
 >
   <div
     class="product-image-wrap"
@@ -41,16 +41,16 @@
 
     <div class="product-footer">
       <div>
-        <span class="price-label">Desde</span>
+        <span class="price-label">{{ i18n.t('card.from') }}</span>
         @if (precioDesde(); as precio) {
           <strong class="product-price">{{ formatoPrecio(precio) }}</strong>
         } @else {
-          <strong class="product-price">Agotado</strong>
+          <strong class="product-price">{{ i18n.t('card.soldOut') }}</strong>
         }
       </div>
 
       <span class="product-detail-link">
-        Ver detalle
+        {{ i18n.t('card.seeDetail') }}
       </span>
     </div>
   </div>

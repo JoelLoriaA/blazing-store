@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 
 import { Auth } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
+import { Idioma, I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-navbar',
@@ -18,11 +19,13 @@ export class Navbar {
   private readonly carritoService = inject(CarritoService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly i18n = inject(I18nService);
 
   readonly adminAutenticado = this.auth.adminAutenticado;
   readonly clienteAutenticado = this.auth.clienteAutenticado;
   readonly nombreSesion = this.auth.nombreSesion;
   readonly cantidadCarrito = computed(() => this.carritoService.carrito().items.length);
+  readonly idiomaActual = this.i18n.idioma;
 
   constructor() {
     this.router.events
@@ -44,5 +47,9 @@ export class Navbar {
     this.auth.cerrarSesion();
     this.carritoService.limpiarCarrito();
     void this.router.navigateByUrl('/catalogo');
+  }
+
+  protected cambiarIdioma(idioma: Idioma): void {
+    this.i18n.cambiarIdioma(idioma);
   }
 }

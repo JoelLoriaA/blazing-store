@@ -8,6 +8,8 @@ describe('Footer', () => {
   let fixture: ComponentFixture<Footer>;
 
   beforeEach(async () => {
+    window.localStorage.clear();
+
     await TestBed.configureTestingModule({
       imports: [Footer],
       providers: [provideRouter([])],
@@ -17,6 +19,10 @@ describe('Footer', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    window.localStorage.clear();
   });
 
   it('should create', () => {

@@ -1,37 +1,37 @@
 <section class="cart-page">
   <div class="cart-hero">
     <div>
-      <p class="cart-eyebrow mb-2">Compra en linea</p>
-      <h1 class="cart-title mb-3">Carrito</h1>
+      <p class="cart-eyebrow mb-2">{{ i18n.t('checkout.eyebrow') }}</p>
+      <h1 class="cart-title mb-3">{{ i18n.t('cart.title') }}</h1>
       <p class="cart-copy mb-0">
-        Revisa tus variantes seleccionadas, ajusta cantidades y confirma que cada SKU tenga stock disponible.
+        {{ i18n.t('cart.copy') }}
       </p>
     </div>
 
     <div class="cart-count">
       <span>{{ items().length }}</span>
-      <strong>{{ items().length === 1 ? 'linea activa' : 'lineas activas' }}</strong>
+      <strong>{{ i18n.t(items().length === 1 ? 'cart.activeLine' : 'cart.activeLines') }}</strong>
     </div>
   </div>
 
   @if (cargando()) {
     <div class="empty-cart">
-      <p class="cart-eyebrow mb-2">Cargando</p>
-      <h2>Consultando carrito</h2>
+      <p class="cart-eyebrow mb-2">{{ i18n.t('cart.loading.eyebrow') }}</p>
+      <h2>{{ i18n.t('cart.loading.title') }}</h2>
     </div>
   } @else if (mensajeError()) {
     <div class="empty-cart">
       <p class="cart-eyebrow mb-2">Error</p>
       <h2>{{ mensajeError() }}</h2>
       <a class="btn btn-light" routerLink="/catalogo">
-        Volver al catalogo
+        {{ i18n.t('cart.backCatalog') }}
       </a>
     </div>
   } @else if (hayItems()) {
     <div class="cart-layout">
-      <div class="cart-lines" aria-label="Items del carrito">
+      <div class="cart-lines" [attr.aria-label]="i18n.t('cart.title')">
         <div class="cart-lines-header">
-          <span>ProductoItem</span>
+          <span>{{ i18n.t('cart.lineProduct') }}</span>
         </div>
 
         @for (item of items(); track item.idCarritoItem) {
@@ -56,11 +56,11 @@
             </div>
 
             <div class="item-price">
-              <span>Unitario</span>
+              <span>{{ i18n.t('cart.unit') }}</span>
               <strong>{{ formatoPrecio(item.productoItem.precio) }}</strong>
             </div>
 
-            <div class="quantity-control" aria-label="Cantidad">
+            <div class="quantity-control" [attr.aria-label]="i18n.t('cart.quantity')">
               <button
                 type="button"
                 aria-label="Disminuir cantidad"
@@ -80,7 +80,7 @@
             </div>
 
             <div class="item-subtotal">
-              <span>Subtotal</span>
+              <span>{{ i18n.t('cart.subtotal') }}</span>
               <strong>{{ formatoPrecio(item.subtotal) }}</strong>
             </div>
 
@@ -90,50 +90,50 @@
               aria-label="Eliminar item"
               (click)="eliminarItem(item.idCarritoItem)"
             >
-              Eliminar
+              {{ i18n.t('cart.remove') }}
             </button>
           </article>
         }
       </div>
 
-      <aside class="cart-summary" aria-label="Resumen del carrito">
-        <p class="cart-eyebrow mb-2">Resumen</p>
-        <h2 class="summary-title">Orden actual</h2>
+      <aside class="cart-summary" [attr.aria-label]="i18n.t('cart.summary')">
+        <p class="cart-eyebrow mb-2">{{ i18n.t('cart.summary') }}</p>
+        <h2 class="summary-title">{{ i18n.t('cart.total') }}</h2>
 
         <dl class="summary-list">
           <div>
-            <dt>Subtotal</dt>
+            <dt>{{ i18n.t('cart.subtotal') }}</dt>
             <dd>{{ formatoPrecio(subtotal()) }}</dd>
           </div>
           <div>
-            <dt>Impuesto</dt>
+            <dt>{{ i18n.t('cart.tax') }}</dt>
             <dd>{{ formatoPrecio(impuesto()) }}</dd>
           </div>
 
           <div class="summary-total">
-            <dt>Total</dt>
+            <dt>{{ i18n.t('cart.total') }}</dt>
             <dd>{{ formatoPrecio(total()) }}</dd>
           </div>
         </dl>
 
         <a class="btn btn-light checkout-button" routerLink="/checkout">
-          Continuar checkout
+          {{ i18n.t('cart.checkout') }}
         </a>
 
         <a class="continue-link" routerLink="/catalogo">
-          Seguir comprando
+          {{ i18n.t('cart.continue') }}
         </a>
       </aside>
     </div>
   } @else {
     <div class="empty-cart">
-      <p class="cart-eyebrow mb-2">Sin items</p>
-      <h2>Tu carrito esta vacio</h2>
+      <p class="cart-eyebrow mb-2">{{ i18n.t('cart.empty.eyebrow') }}</p>
+      <h2>{{ i18n.t('cart.empty.title') }}</h2>
       <p>
-        Selecciona una talla y color desde el detalle de producto para agregar un ProductoItem al carrito.
+        {{ i18n.t('cart.empty.copy') }}
       </p>
       <a class="btn btn-light" routerLink="/catalogo">
-        Ver catalogo
+        {{ i18n.t('cart.seeCatalog') }}
       </a>
     </div>
   }

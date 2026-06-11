@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { map, startWith } from 'rxjs';
 
 import { Producto } from '../../core/models/producto.model';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { ProductCard } from '../../shared/product-card/product-card';
 import { ProductoService } from '../../services/producto';
 
@@ -34,6 +35,7 @@ interface CatalogoFiltroValores {
 export class Catalogo {
   private readonly productoService = inject(ProductoService);
   private readonly route = inject(ActivatedRoute);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly filtros = new FormGroup<CatalogoFiltros>({
     texto: new FormControl('', { nonNullable: true }),
