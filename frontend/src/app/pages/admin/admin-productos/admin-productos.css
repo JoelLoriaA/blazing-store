@@ -161,6 +161,11 @@
   opacity: 0.45;
 }
 
+.save-all-button {
+  margin-top: 1.25rem;
+  width: 100%;
+}
+
 .admin-check {
   align-items: center;
   color: var(--blazing-ink-muted);

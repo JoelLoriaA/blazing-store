@@ -217,6 +217,9 @@
 }
 
 .category-card {
+  color: inherit;
+  display: block;
+  text-decoration: none;
   transition: background-color 180ms ease, transform 180ms ease;
 }
 

@@ -111,7 +111,7 @@
             <span>{{ seleccionado() ? 'Editar producto' : 'Crear producto' }}</span>
           </div>
 
-          <form class="admin-form" [formGroup]="productoForm" (ngSubmit)="guardarProducto()">
+          <form class="admin-form" [formGroup]="productoForm" (ngSubmit)="guardarProductoCompleto()">
             <input class="admin-control" type="text" placeholder="Nombre" formControlName="nombre">
             <textarea class="admin-control" rows="3" placeholder="Descripcion" formControlName="descripcion"></textarea>
             <input class="admin-control" type="text" placeholder="Temporada" formControlName="temporada">
@@ -156,7 +156,6 @@
               <input type="checkbox" formControlName="aplicaImpuesto">
               Aplica impuesto de ventas
             </label>
-            <button class="admin-button" type="submit" [disabled]="guardando()">Guardar producto</button>
           </form>
 
           <div class="admin-subpanel">
@@ -164,24 +163,22 @@
             @if (seleccionado()) {
               <p class="selection-note">Producto seleccionado: {{ seleccionado()?.nombre }}</p>
             } @else {
-              <p class="selection-note">Puede agregar la imagen ahora; si el producto es nuevo, se creara primero automaticamente.</p>
+              <p class="selection-note">Agregue una URL si desea guardar imagen principal con el producto.</p>
             }
-            <form class="admin-form" [formGroup]="imagenForm" (ngSubmit)="guardarImagen()">
+            <form class="admin-form" [formGroup]="imagenForm">
               <input class="admin-control" type="url" placeholder="URL de imagen" formControlName="urlImagen">
               <label class="admin-check">
                 <input type="checkbox" formControlName="principal">
                 Imagen principal
               </label>
-              <button class="admin-button" type="submit" [disabled]="guardando()">Agregar imagen</button>
             </form>
           </div>
 
           <div class="admin-subpanel">
             <div class="subpanel-heading">
               <span class="section-label">SKU e inventario</span>
-              <button class="ghost-action" type="button" (click)="generarSku()" [disabled]="guardando()">Generar SKU</button>
             </div>
-            <p class="selection-note">El SKU se genera automaticamente con producto, marca, talla y color. Puede editarlo si necesita un codigo especial.</p>
+            <p class="selection-note">El SKU se genera automaticamente con producto, marca, talla y color. El precio de venta usa el precio base del producto.</p>
             @if (seleccionado()?.items?.length) {
               <div class="sku-list">
                 @for (item of seleccionado()?.items ?? []; track item.idProductoItem) {
@@ -193,7 +190,7 @@
                 }
               </div>
             }
-            <form class="admin-form admin-form-grid two" [formGroup]="itemForm" (ngSubmit)="guardarItem()">
+            <form class="admin-form admin-form-grid two" [formGroup]="itemForm">
               <div class="field-group">
                 <small class="field-hint">SKU unico</small>
                 <input class="admin-control" type="text" placeholder="Ej: AIR-NIK-42-BLK" formControlName="sku">
@@ -222,11 +219,12 @@
                 <input type="checkbox" formControlName="autenticado">
                 Autenticado
               </label>
-              <button class="admin-button" type="submit" [disabled]="guardando()">
-                {{ itemSeleccionado() ? 'Actualizar SKU' : 'Guardar SKU' }}
-              </button>
             </form>
           </div>
+
+          <button class="admin-button save-all-button" type="button" (click)="guardarProductoCompleto()" [disabled]="guardando()">
+            {{ seleccionado() ? 'Guardar cambios del producto' : 'Guardar producto completo' }}
+          </button>
         </div>
       </div>
     </div>

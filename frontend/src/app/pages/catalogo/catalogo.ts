@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { map, startWith } from 'rxjs';
 
 import { Producto } from '../../core/models/producto.model';
@@ -32,6 +33,7 @@ interface CatalogoFiltroValores {
 })
 export class Catalogo {
   private readonly productoService = inject(ProductoService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly filtros = new FormGroup<CatalogoFiltros>({
     texto: new FormControl('', { nonNullable: true }),
@@ -45,13 +47,21 @@ export class Catalogo {
     initialValue: [] as Producto[],
   });
 
+  private readonly categoriaInicial = this.route.snapshot.queryParamMap.get('categoria') ?? '';
+
   private readonly valoresFiltros = toSignal(
     this.filtros.valueChanges.pipe(
       map(() => this.filtros.getRawValue()),
       startWith(this.filtros.getRawValue())
     ),
-    { initialValue: this.filtros.getRawValue() }
+    { initialValue: { ...this.filtros.getRawValue(), categoria: this.categoriaInicial } }
   );
+
+  constructor() {
+    if (this.categoriaInicial) {
+      this.filtros.controls.categoria.setValue(this.categoriaInicial);
+    }
+  }
 
   protected readonly categorias = computed(() =>
     this.obtenerOpcionesUnicas(this.productos().map(producto => producto.categoria.nombre))

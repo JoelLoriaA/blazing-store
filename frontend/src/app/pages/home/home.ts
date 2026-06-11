@@ -1,39 +1,52 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+
+import { Producto } from '../../core/models/producto.model';
+import { ProductoService } from '../../services/producto';
+import { ProductCard } from '../../shared/product-card/product-card';
 
 interface FeaturedCategory {
   readonly name: string;
   readonly description: string;
-  readonly imageUrl: string;
-  readonly alt: string;
+  readonly queryCategory: string;
 }
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, ProductCard],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
+  private readonly productoService = inject(ProductoService);
+
+  private readonly productos = toSignal(this.productoService.obtenerProductos(), {
+    initialValue: [] as Producto[],
+  });
+
+  protected readonly productosDestacados = computed(() =>
+    this.productos()
+      .filter(producto => producto.items.some(item => item.activo && item.stock > 0))
+      .slice(0, 3)
+  );
+
   protected readonly featuredCategories: readonly FeaturedCategory[] = [
     {
-      name: 'Streetwear',
+      name: 'Ropa',
       description: 'Hoodies, camisetas y capas urbanas con presencia limpia.',
-      imageUrl: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
-      alt: 'Chaqueta urbana premium en fondo oscuro',
+      queryCategory: 'Ropa',
     },
     {
-      name: 'Sneakers',
+      name: 'Calzado',
       description: 'Siluetas seleccionadas para completar rotaciones premium.',
-      imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80',
-      alt: 'Sneaker rojo sobre fondo urbano',
+      queryCategory: 'Calzado',
     },
     {
       name: 'Accesorios',
       description: 'Detalles funcionales para cerrar cada outfit con intencion.',
-      imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80',
-      alt: 'Lentes oscuros como accesorio urbano',
+      queryCategory: 'Accesorios',
     },
   ];
 }

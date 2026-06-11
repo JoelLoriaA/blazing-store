@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Observable, of, switchMap } from 'rxjs';
+import { map, Observable, of, switchMap } from 'rxjs';
 
 import { AdminItemDto, AdminProducto, AdminProductoDto, AdminProductoItem, AdminService, AdminCatalogos } from '../../../services/admin';
 
@@ -20,6 +20,7 @@ export class AdminProductos {
   protected readonly catalogos = signal<AdminCatalogos | null>(null);
   protected readonly seleccionado = signal<AdminProducto | null>(null);
   protected readonly itemSeleccionado = signal<AdminProductoItem | null>(null);
+  protected readonly categoriasSeleccionadas = signal<number[]>([]);
   protected readonly cargando = signal(true);
   protected readonly guardando = signal(false);
   protected readonly mensaje = signal('');
@@ -96,7 +97,10 @@ export class AdminProductos {
 
     this.productoForm.controls.idCategorias.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.validarTallaSeleccionada());
+      .subscribe(ids => {
+        this.categoriasSeleccionadas.set(ids);
+        this.validarTallaSeleccionada();
+      });
 
     this.itemForm.controls.idTalla.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -135,6 +139,7 @@ export class AdminProductos {
       idGenero: producto.genero?.idGenero ?? null,
       idCategorias: producto.categorias.map(categoria => categoria.idCategoria),
     });
+    this.categoriasSeleccionadas.set(producto.categorias.map(categoria => categoria.idCategoria));
   }
 
   protected nuevoProducto(): void {
@@ -151,6 +156,7 @@ export class AdminProductos {
       idGenero: null,
       idCategorias: [],
     });
+    this.categoriasSeleccionadas.set([]);
     this.imagenForm.reset({ urlImagen: '', principal: true });
     this.itemForm.reset({
       idTalla: null,
@@ -214,6 +220,35 @@ export class AdminProductos {
     });
   }
 
+  protected guardarProductoCompleto(): void {
+    this.productoForm.markAllAsTouched();
+    this.prepararItemAntesDeGuardar();
+
+    if (this.productoForm.invalid) {
+      this.mostrarError('Complete los datos obligatorios del producto.');
+      return;
+    }
+
+    const requiereSku = !this.seleccionado() || Boolean(this.itemSeleccionado()) || this.itemTieneDatos();
+    if (requiereSku) {
+      this.itemForm.markAllAsTouched();
+      if (this.itemForm.invalid) {
+        this.mostrarError('Complete talla, color, costo, stock y SKU antes de guardar.');
+        return;
+      }
+    }
+
+    this.guardando.set(true);
+    this.guardarProductoBase().pipe(
+      switchMap(producto => this.guardarImagenSiCorresponde(producto)),
+      switchMap(producto => this.guardarItemSiCorresponde(producto, requiereSku)),
+      switchMap(() => this.adminService.buscarProductos({}))
+    ).subscribe({
+      next: (productos) => this.actualizarLista(productos, 'Producto guardado con sus detalles.', this.productoForm.controls.nombre.value),
+      error: () => this.finalizarError('No pudimos guardar el producto completo.'),
+    });
+  }
+
   protected guardarItem(): void {
     this.itemForm.markAllAsTouched();
     if (!this.itemForm.controls.sku.value) {
@@ -259,7 +294,7 @@ export class AdminProductos {
   }
 
   protected categoriaSeleccionada(idCategoria: number): boolean {
-    return this.productoForm.controls.idCategorias.value.includes(idCategoria);
+    return this.categoriasSeleccionadas().includes(idCategoria);
   }
 
   protected alternarCategoria(idCategoria: number, seleccionado: boolean): void {
@@ -270,6 +305,7 @@ export class AdminProductos {
 
     this.productoForm.controls.idCategorias.setValue(siguientes);
     this.productoForm.controls.idCategorias.markAsTouched();
+    this.categoriasSeleccionadas.set(siguientes);
   }
 
   private construirSku(): string {
@@ -374,6 +410,7 @@ export class AdminProductos {
           idGenero: creado.genero?.idGenero ?? null,
           idCategorias: creado.categorias.map(categoria => categoria.idCategoria),
         });
+        this.categoriasSeleccionadas.set(creado.categorias.map(categoria => categoria.idCategoria));
       }
     }
     this.guardando.set(false);
@@ -400,8 +437,69 @@ export class AdminProductos {
           idGenero: productoCreado.genero?.idGenero ?? null,
           idCategorias: productoCreado.categorias.map(categoria => categoria.idCategoria),
         });
+        this.categoriasSeleccionadas.set(productoCreado.categorias.map(categoria => categoria.idCategoria));
         return of(productoCreado);
       })
+    );
+  }
+
+  private guardarProductoBase(): Observable<AdminProducto> {
+    const seleccionado = this.seleccionado();
+    const dto = this.crearProductoDto();
+
+    if (!seleccionado) {
+      return this.adminService.crearProductoDetalle(dto);
+    }
+
+    return this.adminService.actualizarProducto(seleccionado.idProducto, dto).pipe(
+      map(productos => productos.find(producto => producto.idProducto === seleccionado.idProducto) ?? seleccionado)
+    );
+  }
+
+  private guardarImagenSiCorresponde(producto: AdminProducto): Observable<AdminProducto> {
+    const imagen = this.imagenForm.getRawValue();
+    if (!imagen.urlImagen.trim()) {
+      return of(producto);
+    }
+
+    return this.adminService.agregarImagen(producto.idProducto, imagen).pipe(
+      map(() => producto)
+    );
+  }
+
+  private guardarItemSiCorresponde(producto: AdminProducto, debeGuardarItem: boolean): Observable<AdminProducto> {
+    if (!debeGuardarItem) {
+      return of(producto);
+    }
+
+    const itemSeleccionado = this.itemSeleccionado();
+    const dto = this.crearItemDto(producto);
+    const request = itemSeleccionado
+      ? this.adminService.actualizarItem(itemSeleccionado.idProductoItem, dto)
+      : this.adminService.crearItem(dto);
+
+    return request.pipe(map(() => producto));
+  }
+
+  private prepararItemAntesDeGuardar(): void {
+    if (!this.itemForm.controls.sku.value) {
+      this.generarSkuSilencioso();
+    }
+
+    const precioBase = this.productoForm.controls.precioBase.value;
+    if (precioBase && precioBase > 0) {
+      this.itemForm.controls.precioVenta.setValue(precioBase);
+    }
+  }
+
+  private itemTieneDatos(): boolean {
+    const form = this.itemForm.getRawValue();
+    return Boolean(
+      form.idTalla ||
+      form.idColor ||
+      form.sku.trim() ||
+      form.costoCompra !== null ||
+      form.stock !== null
     );
   }
 
@@ -436,7 +534,7 @@ export class AdminProductos {
   }
 
   private tipoTallaEsperado(): string {
-    const idsCategorias = this.productoForm.controls.idCategorias.value;
+    const idsCategorias = this.categoriasSeleccionadas();
     const categorias = this.catalogos()?.categorias ?? [];
     const nombres = idsCategorias
       .map(id => categorias.find(categoria => categoria.idCategoria === id)?.nombre ?? '')
