@@ -1,0 +1,27 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+application-local.properties
+application-*.local.properties
+*.pem
+*.key
+*.jks
+*.p12
+*.pfx
+
+# Build and IDE output
+target/
+.idea/
+*.iml
+*.log
+HELP.md
+
+# Documents and course material that must not be published
+*.pdf
+*.vpp
+*.docx
+
+# OS files
+.DS_Store
+Thumbs.db

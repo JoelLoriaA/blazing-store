@@ -1,0 +1,24 @@
+# Reference copy of application.properties. Secrets come from environment variables
+# (see .env.example in the repository root).
+spring.application.name=blazing-store
+spring.datasource.username=${DB_USER}
+spring.datasource.password=${DB_PASSWORD}
+spring.datasource.url=${DB_URL}
+spring.datasource.driverClassName=com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.database-platform=org.hibernate.dialect.SQLServerDialect
+
+# CORS
+allowed.origins=http://localhost:4200
+
+spring.jpa.properties.hibernate.connection.charSet=UTF-8
+
+# Context path and port
+server.servlet.context-path=/blazing-store
+server.port=8084
+
+jwt.secret=${JWT_SECRET}
+jwt.expiration=36000000
