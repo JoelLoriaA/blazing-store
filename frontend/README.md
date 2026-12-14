@@ -46,7 +46,7 @@ npm run build    # production build
 |---|---|---|
 | Adrián Barboza | [AdrianBarbozaV](https://github.com/AdrianBarbozaV) | Initial Angular structure and Bootstrap setup; home and footer; catalog, product detail and cart (mock first, then connected to the backend); i18n (English/Spanish); "Conocenos" page; admin products screen and fixes |
 | Emanuel Araya | [EmaAraya](https://github.com/EmaAraya) | Visual redesign; login and registration connected to the backend; product screens; final design details |
-| Joel Loría Arcia | [JoelLoriaA](https://github.com/JoelLoriaA) | Home page stock images; checkout total including shipping; adding a new address at checkout; cart badge and tax/shipping calculation display |
+| Joel Loría Arcia | [JoelLoriaA](https://github.com/JoelLoriaA) | Home page images; checkout total including shipping; adding a new address at checkout; cart badge and tax/shipping calculation display |
 | Jared | [jaredCR10](https://github.com/jaredCR10) | No commits in this repository (backend work is in `blazing-store-backend`) |
 
 Contributions are summarized from commit messages; they are not an exhaustive list of each
