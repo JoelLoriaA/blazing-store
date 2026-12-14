@@ -2,7 +2,7 @@
 
 REST API for Blazing Store, an online store with a product catalog, shopping cart,
 checkout, orders, invoices and reports, plus authentication with JWT. It is the backend of a
-team project; the Angular client lives in a separate repository (`blazing-store-frontend`).
+team project; the Angular client is in [`frontend/`](../frontend).
 
 Developed as a group project for the course IF4101 - Lenguajes para Aplicaciones Comerciales,
 Universidad de Costa Rica.

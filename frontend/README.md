@@ -1,7 +1,7 @@
 # Blazing Store - Frontend
 
-Angular client for Blazing Store, an online store. It talks to the REST API in the
-`blazing-store-backend` repository. It is the frontend of a team project.
+Angular client for Blazing Store, an online store. It talks to the REST API in
+[`backend/`](../backend). It is the frontend of a team project.
 
 Developed as a group project for the course IF4101 - Lenguajes para Aplicaciones Comerciales,
 Universidad de Costa Rica.
