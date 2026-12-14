@@ -1,0 +1,130 @@
+<section class="catalog-page">
+  <div class="catalog-hero">
+    <div>
+      <p class="catalog-eyebrow mb-2">{{ i18n.t('catalog.eyebrow') }}</p>
+      <h1 class="catalog-title mb-3">{{ i18n.t('catalog.title') }}</h1>
+      <p class="catalog-copy mb-0">
+        {{ i18n.t('catalog.copy') }}
+      </p>
+    </div>
+
+    <div class="catalog-count">
+      <span>{{ productosFiltrados().length }}</span>
+      <strong>{{ i18n.t('catalog.count') }}</strong>
+    </div>
+  </div>
+
+  <div class="catalog-layout">
+    <form class="filters-panel" [formGroup]="filtros" [attr.aria-label]="i18n.t('catalog.filters.label')">
+      <div class="filters-heading">
+        <span>{{ i18n.t('catalog.filters.title') }}</span>
+        <button
+          class="filter-clear"
+          type="button"
+          data-testid="limpiar-filtros"
+          (click)="limpiarFiltros()"
+        >
+          {{ i18n.t('catalog.filters.clear') }}
+        </button>
+      </div>
+
+      <div class="filter-group">
+        <label class="form-label" for="filtro-texto">{{ i18n.t('catalog.search') }}</label>
+        <input
+          id="filtro-texto"
+          class="form-control filter-control"
+          type="search"
+          formControlName="texto"
+          [placeholder]="i18n.t('catalog.search.placeholder')"
+          data-testid="filtro-texto"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label class="form-label" for="filtro-categoria">{{ i18n.t('catalog.category') }}</label>
+        <select
+          id="filtro-categoria"
+          class="form-select filter-control"
+          formControlName="categoria"
+          data-testid="filtro-categoria"
+        >
+          <option value="">{{ i18n.t('catalog.all.f') }}</option>
+          @for (categoria of categorias(); track categoria) {
+            <option [value]="categoria">{{ categoria }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="form-label" for="filtro-marca">{{ i18n.t('catalog.brand') }}</label>
+        <select
+          id="filtro-marca"
+          class="form-select filter-control"
+          formControlName="marca"
+          data-testid="filtro-marca"
+        >
+          <option value="">{{ i18n.t('catalog.all.f') }}</option>
+          @for (marca of marcas(); track marca) {
+            <option [value]="marca">{{ marca }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="form-label" for="filtro-talla">{{ i18n.t('catalog.size') }}</label>
+        <select
+          id="filtro-talla"
+          class="form-select filter-control"
+          formControlName="talla"
+          data-testid="filtro-talla"
+        >
+          <option value="">{{ i18n.t('catalog.all.f') }}</option>
+          @for (talla of tallas(); track talla) {
+            <option [value]="talla">{{ talla }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="form-label" for="filtro-color">{{ i18n.t('catalog.color') }}</label>
+        <select
+          id="filtro-color"
+          class="form-select filter-control"
+          formControlName="color"
+          data-testid="filtro-color"
+        >
+          <option value="">{{ i18n.t('catalog.all.m') }}</option>
+          @for (color of colores(); track color) {
+            <option [value]="color">{{ color }}</option>
+          }
+        </select>
+      </div>
+    </form>
+
+    <div class="catalog-results">
+      <div class="results-toolbar">
+        <span>{{ i18n.t('catalog.toolbar.selection') }}</span>
+        <span>{{ i18n.t('catalog.toolbar.grid') }}</span>
+      </div>
+
+      @if (productosFiltrados().length > 0) {
+        <div class="product-grid">
+          @for (producto of productosFiltrados(); track producto.idProducto) {
+            <app-product-card [producto]="producto"></app-product-card>
+          }
+        </div>
+      } @else {
+        <div class="empty-state text-center">
+          <p class="catalog-eyebrow mb-2">{{ i18n.t('catalog.empty.eyebrow') }}</p>
+          <h2>{{ i18n.t('catalog.empty.title') }}</h2>
+          <p>
+            {{ i18n.t('catalog.empty.copy') }}
+          </p>
+          <button class="btn btn-light empty-action" type="button" (click)="limpiarFiltros()">
+            {{ i18n.t('catalog.filters.clear') }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</section>

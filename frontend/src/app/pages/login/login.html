@@ -1,0 +1,100 @@
+<section class="login-page">
+  <div class="login-hero">
+    <div>
+      <p class="login-eyebrow mb-2">{{ i18n.t(esAccesoAdmin() ? 'login.admin.eyebrow' : 'login.customer.eyebrow') }}</p>
+      <h1 class="login-title mb-3">{{ i18n.t(esAccesoAdmin() ? 'login.admin.title' : 'login.customer.title') }}</h1>
+      <p class="login-copy mb-0">
+        {{ i18n.t(esAccesoAdmin() ? 'login.admin.copy' : 'login.customer.copy') }}
+      </p>
+    </div>
+
+  </div>
+
+  <div class="login-layout">
+    <form class="login-panel" [formGroup]="loginForm" (ngSubmit)="enviarLogin()" [attr.aria-label]="i18n.t('login.customer.title')">
+      <div class="panel-heading">
+        <span>{{ i18n.t(esAccesoAdmin() ? 'login.admin.credentials' : 'login.customer.credentials') }}</span>
+        @if (!esAccesoAdmin()) {
+          <a routerLink="/registro">{{ i18n.t('login.createAccount') }}</a>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="correo">{{ i18n.t(esAccesoAdmin() ? 'login.admin.email' : 'login.email') }}</label>
+        <input
+          id="correo"
+          class="form-control login-control"
+          type="email"
+          formControlName="correo"
+          autocomplete="username"
+          [placeholder]="i18n.t(esAccesoAdmin() ? 'login.admin.email.placeholder' : 'login.email.placeholder')"
+          data-testid="login-usuario"
+        >
+
+        @if (loginForm.controls.correo.touched && loginForm.controls.correo.invalid) {
+          <p class="field-error">{{ i18n.t(esAccesoAdmin() ? 'login.email.error.admin' : 'login.email.error') }}</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="password">{{ i18n.t('login.password') }}</label>
+        <input
+          id="password"
+          class="form-control login-control"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          [placeholder]="i18n.t('login.password.placeholder')"
+          data-testid="login-password"
+        >
+
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <p class="field-error">{{ i18n.t('login.password.error') }}</p>
+        }
+      </div>
+
+      <div class="login-options">
+        <button class="ghost-action" type="button">
+          {{ i18n.t('login.recover') }}
+        </button>
+      </div>
+
+      <button class="btn btn-light login-button" type="submit" data-testid="login-submit">
+        {{ i18n.t(esAccesoAdmin() ? 'login.submit.admin' : 'login.submit.customer') }}
+      </button>
+
+      @if (mensajeMock()) {
+        <p class="login-message" data-testid="login-message">
+          {{ mensajeMock() }}
+        </p>
+      }
+    </form>
+
+    <aside class="login-info">
+      <div class="info-media blazing-placeholder" aria-hidden="true"></div>
+
+      <div class="info-block">
+        <p class="login-eyebrow mb-2">{{ i18n.t('login.info.eyebrow') }}</p>
+        <h2>{{ i18n.t(esAccesoAdmin() ? 'login.info.admin.title' : 'login.info.customer.title') }}</h2>
+        <p>
+          {{ i18n.t(esAccesoAdmin() ? 'login.info.admin.copy' : 'login.info.customer.copy') }}
+        </p>
+      </div>
+
+      <dl class="access-list">
+        <div>
+          <dt>{{ i18n.t('login.visitor') }}</dt>
+          <dd>{{ i18n.t('login.visitor.copy') }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('login.customer') }}</dt>
+          <dd>{{ i18n.t('login.customer.copy2') }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('login.admin') }}</dt>
+          <dd>{{ i18n.t('login.admin.copy2') }}</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</section>

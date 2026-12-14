@@ -1,0 +1,124 @@
+<div class="top-strip">
+  <div class="container d-flex justify-content-between gap-3">
+    <span>{{ i18n.t('nav.freeShipping') }}</span>
+    <span>{{ i18n.t('nav.weeklySelection') }}</span>
+  </div>
+</div>
+
+<nav class="navbar navbar-expand-lg blazing-navbar sticky-top">
+  <div class="container nav-shell">
+    <a class="navbar-brand" routerLink="/">
+      <img src="/images/home/logoblazing.png" alt="Blazing Store">
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarBlazing"
+      aria-controls="navbarBlazing"
+      aria-expanded="false"
+      [attr.aria-label]="i18n.t('nav.openMenu')"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarBlazing">
+      <ul class="navbar-nav nav-left mb-2 mb-lg-0">
+        @if (!adminAutenticado()) {
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+            >
+              {{ i18n.t('nav.home') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/catalogo" routerLinkActive="active">
+              {{ i18n.t('nav.catalog') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/conocenos" routerLinkActive="active">
+              {{ i18n.t('nav.about') }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      <ul class="navbar-nav nav-right align-items-lg-center gap-lg-2">
+        @if (adminAutenticado()) {
+          <li class="nav-item">
+            <span class="nav-greeting">{{ i18n.t('nav.hello', { name: nombreSesion() }) }}</span>
+          </li>
+
+          <li class="nav-item">
+            <button class="nav-link nav-session" type="button" (click)="cerrarSesion()">
+              {{ i18n.t('nav.logout') }}
+            </button>
+          </li>
+        } @else if (clienteAutenticado()) {
+          <li class="nav-item">
+            <span class="nav-greeting">{{ i18n.t('nav.hello', { name: nombreSesion() }) }}</span>
+          </li>
+
+          <li class="nav-item">
+            <button class="nav-link nav-session" type="button" (click)="cerrarSesion()">
+              {{ i18n.t('nav.logout') }}
+            </button>
+          </li>
+
+          <li class="nav-item">
+            <a class="btn nav-cart" routerLink="/carrito">
+              {{ i18n.t('nav.cart') }}
+              @if (cantidadCarrito() > 0) {
+                <span class="nav-cart-badge">{{ cantidadCarrito() }}</span>
+              }
+            </a>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login" routerLinkActive="active">
+              {{ i18n.t('nav.login') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="btn nav-cart" routerLink="/carrito">
+              {{ i18n.t('nav.cart') }}
+              @if (cantidadCarrito() > 0) {
+                <span class="nav-cart-badge">{{ cantidadCarrito() }}</span>
+              }
+            </a>
+          </li>
+        }
+
+        <li class="nav-item">
+          <div class="language-switch" [attr.aria-label]="i18n.t('nav.language')">
+            <button
+              type="button"
+              data-testid="lang-es"
+              [class.active]="idiomaActual() === 'es'"
+              (click)="cambiarIdioma('es')"
+            >
+              ES
+            </button>
+            <button
+              type="button"
+              data-testid="lang-en"
+              [class.active]="idiomaActual() === 'en'"
+              (click)="cambiarIdioma('en')"
+            >
+              EN
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

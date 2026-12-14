@@ -1,0 +1,64 @@
+<section class="admin-page">
+  <div class="admin-hero">
+    <div>
+      <p class="admin-eyebrow mb-2">{{ i18n.t('admin.eyebrow') }}</p>
+      <h1 class="admin-title mb-3">{{ i18n.t('admin.brands') }}</h1>
+      <p class="admin-copy mb-0">{{ i18n.t('admin.brands.copy') }}</p>
+    </div>
+    <div class="admin-status">
+      <span>{{ i18n.t('admin.total') }}</span>
+      <strong>{{ marcas().length }}</strong>
+    </div>
+  </div>
+
+  <div class="admin-layout">
+    <aside class="admin-menu" [attr.aria-label]="i18n.t('admin.menu')">
+      <a class="menu-link" routerLink="/admin/productos">{{ i18n.t('admin.products') }}</a>
+      <a class="menu-link" routerLink="/admin/categorias">{{ i18n.t('admin.categories') }}</a>
+      <a class="menu-link active" routerLink="/admin/marcas">{{ i18n.t('admin.brands') }}</a>
+      <a class="menu-link" routerLink="/admin/configuracion">{{ i18n.t('admin.companyParams') }}</a>
+      <a class="menu-link" routerLink="/admin/reportes">{{ i18n.t('admin.reportsPdf') }}</a>
+    </aside>
+
+    <div class="admin-panel">
+      <div class="panel-heading">
+        <span>{{ i18n.t(seleccionada() ? 'admin.brands.edit' : 'admin.brands.new') }}</span>
+        <button class="ghost-action" type="button" (click)="nueva()">{{ i18n.t('admin.clear') }}</button>
+      </div>
+
+      <form class="admin-form admin-form-grid category-form" [formGroup]="form" (ngSubmit)="guardar()">
+        <input class="admin-control" type="text" [placeholder]="i18n.t('admin.name')" formControlName="nombre">
+        <input class="admin-control" type="text" [placeholder]="i18n.t('admin.description')" formControlName="descripcion">
+        <label class="admin-check">
+          <input type="checkbox" formControlName="activo">
+          {{ i18n.t('admin.active') }}
+        </label>
+        <button class="admin-button" type="submit">{{ i18n.t('admin.save') }}</button>
+      </form>
+
+      @if (mensaje()) {
+        <p class="admin-message" [class.admin-message--success]="mensajeTipo() === 'success'" [class.admin-message--error]="mensajeTipo() === 'error'">{{ mensaje() }}</p>
+      }
+
+      <div class="admin-table">
+        <div class="table-row table-head category-row">
+          <span>{{ i18n.t('admin.name') }}</span>
+          <span>{{ i18n.t('admin.description') }}</span>
+          <span>{{ i18n.t('admin.status') }}</span>
+          <span>{{ i18n.t('admin.actions') }}</span>
+        </div>
+        @for (marca of marcas(); track marca.idMarca) {
+          <div class="table-row category-row">
+            <span><strong>{{ marca.nombre }}</strong></span>
+            <span>{{ marca.descripcion }}</span>
+            <span>{{ i18n.t(marca.activo ? 'admin.active' : 'admin.inactive') }}</span>
+            <span class="actions">
+              <button class="ghost-action" type="button" (click)="editar(marca)">{{ i18n.t('admin.edit') }}</button>
+              <button class="ghost-action danger" type="button" (click)="eliminar(marca)">{{ i18n.t('admin.delete') }}</button>
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

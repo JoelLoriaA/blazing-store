@@ -1,0 +1,57 @@
+<a
+  class="product-card h-100"
+  [routerLink]="detalleUrl()"
+  [attr.aria-label]="i18n.t('card.seeDetail') + ' ' + producto().nombre"
+>
+  <div
+    class="product-image-wrap"
+    [class.blazing-placeholder]="!imagenVisible()"
+    data-testid="product-image-fallback"
+  >
+    @if (imagenVisible(); as imagen) {
+      <img
+        class="product-image"
+        [src]="imagen.url"
+        [alt]="imagen.textoAlternativo || producto().nombre"
+        loading="lazy"
+        (error)="ocultarImagenRota()"
+        data-testid="product-image"
+      >
+    }
+
+    <span
+      class="stock-badge"
+      [class.stock-badge--sold-out]="!hayStock()"
+    >
+      {{ textoStock() }}
+    </span>
+  </div>
+
+  <div class="product-card-body">
+    <div class="product-meta mb-2">
+      <span>{{ producto().marca.nombre }}</span>
+      <span>{{ producto().categoria.nombre }}</span>
+    </div>
+
+    <h2 class="product-title">{{ producto().nombre }}</h2>
+
+    <p class="product-description">
+      {{ producto().descripcion }}
+    </p>
+
+    <div class="product-footer">
+      <div>
+        <span class="price-label">{{ i18n.t('card.from') }}</span>
+        @if (precioDesde(); as precio) {
+          <strong class="product-price">{{ formatoPrecio(precio) }}</strong>
+        } @else {
+          <strong class="product-price">{{ i18n.t('card.soldOut') }}</strong>
+        }
+      </div>
+
+      <span class="product-detail-link">
+        {{ i18n.t('card.seeDetail') }}
+      </span>
+    </div>
+  </div>
+</a>

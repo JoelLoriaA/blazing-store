@@ -1,0 +1,4 @@
+.app-main {
+  min-height: calc(100vh - 18rem);
+  padding-block: 1.25rem 0;
+}

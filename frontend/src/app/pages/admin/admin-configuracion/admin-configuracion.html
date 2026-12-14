@@ -1,0 +1,66 @@
+<section class="admin-page">
+  <div class="admin-hero">
+    <div>
+      <p class="admin-eyebrow mb-2">{{ i18n.t('admin.eyebrow') }}</p>
+      <h1 class="admin-title mb-3">{{ i18n.t('admin.config.title') }}</h1>
+      <p class="admin-copy mb-0">{{ i18n.t('admin.config.copy') }}</p>
+    </div>
+    <div class="admin-status">
+      <span>{{ i18n.t('admin.config.params') }}</span>
+      <strong>{{ parametros().length }}</strong>
+    </div>
+  </div>
+
+  <div class="admin-layout">
+    <aside class="admin-menu" [attr.aria-label]="i18n.t('admin.menu')">
+      <a class="menu-link" routerLink="/admin/productos">{{ i18n.t('admin.products') }}</a>
+      <a class="menu-link" routerLink="/admin/categorias">{{ i18n.t('admin.categories') }}</a>
+      <a class="menu-link" routerLink="/admin/marcas">{{ i18n.t('admin.brands') }}</a>
+      <a class="menu-link active" routerLink="/admin/configuracion">{{ i18n.t('admin.companyParams') }}</a>
+      <a class="menu-link" routerLink="/admin/reportes">{{ i18n.t('admin.reportsPdf') }}</a>
+    </aside>
+
+    <div class="admin-panel config-panel">
+      <div class="config-stack">
+        <section class="config-section">
+          <div class="panel-heading"><span>{{ i18n.t('admin.config.company') }}</span></div>
+          <form class="admin-form" [formGroup]="empresaForm" (ngSubmit)="guardarEmpresa()">
+            <input class="admin-control" [placeholder]="i18n.t('admin.name')" formControlName="nombre">
+            <input class="admin-control" [placeholder]="i18n.t('admin.config.legalId')" formControlName="cedulaJuridica">
+            <input class="admin-control" [placeholder]="i18n.t('admin.config.address')" formControlName="direccion">
+            <input class="admin-control" [placeholder]="i18n.t('admin.config.phone')" formControlName="telefono">
+            <input class="admin-control" [placeholder]="i18n.t('admin.config.email')" formControlName="correo">
+            <input class="admin-control" [placeholder]="i18n.t('admin.config.logo')" formControlName="logoUrl">
+            <button class="admin-button" type="submit">{{ i18n.t('admin.config.saveCompany') }}</button>
+          </form>
+        </section>
+
+        <section class="config-section">
+          <div class="panel-heading"><span>{{ i18n.t('admin.config.params') }}</span></div>
+          <div class="admin-table">
+            @for (parametro of parametros(); track parametro.nombre) {
+              <div class="table-row config-row">
+                <span>
+                  <strong>{{ parametro.nombre }}</strong>
+                  <small>{{ parametro.descripcion }}</small>
+                </span>
+                <span>
+                  <input #valor class="admin-control" [value]="parametro.valor">
+                </span>
+                <span>
+                  <button class="ghost-action" type="button" (click)="actualizarParametro(parametro, valor)">
+                    {{ i18n.t('admin.config.update') }}
+                  </button>
+                </span>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+
+      @if (mensaje()) {
+        <p class="admin-message">{{ mensaje() }}</p>
+      }
+    </div>
+  </div>
+</section>

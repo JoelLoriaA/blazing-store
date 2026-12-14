@@ -1,0 +1,46 @@
+<footer class="blazing-footer mt-5">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="footer-brand" routerLink="/">
+          BLAZING
+        </a>
+        <p class="footer-copy mb-0">
+          {{ i18n.t('footer.copy') }}
+        </p>
+      </div>
+
+      <nav [attr.aria-label]="i18n.t('footer.shop')">
+        <h2 class="footer-heading">{{ i18n.t('footer.shop') }}</h2>
+        <ul class="list-unstyled footer-list mb-0">
+          <li><a routerLink="/catalogo">{{ i18n.t('nav.catalog') }}</a></li>
+          <li><a routerLink="/carrito">{{ i18n.t('nav.cart') }}</a></li>
+          <li><a routerLink="/conocenos">{{ i18n.t('footer.about') }}</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="footer-heading">{{ i18n.t('footer.support') }}</h2>
+        <ul class="list-unstyled footer-list mb-0">
+          <li>{{ i18n.t('footer.ownedInventory') }}</li>
+          <li>{{ i18n.t('footer.realStock') }}</li>
+          <li>{{ i18n.t('footer.directSupport') }}</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-heading">{{ i18n.t('footer.summary') }}</h2>
+        <ul class="list-unstyled footer-list mb-0">
+          <li>Streetwear</li>
+          <li>Sneakers</li>
+          <li>Vintage</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Blazing Store</span>
+      <span>{{ i18n.t('footer.tagline') }}</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,101 @@
+<section class="home-shell">
+  <div class="hero-section">
+    <img
+      class="hero-banner"
+      src="/images/home/herobanner.png"
+      [alt]="i18n.t('home.hero.alt')"
+    >
+
+    <div class="hero-copy-block">
+      <p class="eyebrow mb-3">{{ i18n.t('home.hero.season') }}</p>
+      <h1 class="hero-title mb-4">
+        {{ i18n.t('home.hero.title') }}
+      </h1>
+      <p class="hero-copy mb-4">
+        {{ i18n.t('home.hero.copy') }}
+      </p>
+
+      <div class="d-flex flex-column flex-sm-row gap-3">
+        <a class="btn btn-light btn-lg hero-cta" routerLink="/catalogo">
+          {{ i18n.t('home.hero.primary') }}
+        </a>
+        <a class="btn btn-outline-light btn-lg hero-secondary" routerLink="/catalogo">
+          {{ i18n.t('home.hero.secondary') }}
+        </a>
+      </div>
+    </div>
+
+    <aside class="hero-stats" [attr.aria-label]="i18n.t('home.stats.label')">
+      <strong>24</strong>
+      <span>{{ i18n.t('home.stats.newPieces') }}</span>
+      <strong>3</strong>
+      <span>{{ i18n.t('home.stats.activeLines') }}</span>
+    </aside>
+  </div>
+
+  <div class="ticker" [attr.aria-label]="i18n.t('home.ticker.label')">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span>New drops</span>
+        <span>Vintage authentic</span>
+        <span>Sneakers minimal</span>
+        <span>Streetwear curated</span>
+        <span>Stock real</span>
+      </div>
+      <div class="ticker-group" aria-hidden="true">
+        <span>New drops</span>
+        <span>Vintage authentic</span>
+        <span>Sneakers minimal</span>
+        <span>Streetwear curated</span>
+        <span>Stock real</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="new-arrivals" aria-labelledby="arrivals-title">
+    <div class="section-header">
+      <p class="eyebrow mb-2">{{ i18n.t('home.featured.eyebrow') }}</p>
+      <h2 id="arrivals-title" class="section-title mb-0">{{ i18n.t('home.featured.title') }}</h2>
+    </div>
+
+    <div class="arrival-grid">
+      @for (producto of productosDestacados(); track producto.idProducto) {
+        <app-product-card [producto]="producto"></app-product-card>
+      } @empty {
+        <article class="arrival-card">
+          <div class="arrival-media blazing-placeholder"></div>
+          <div class="arrival-info">
+            <h3>{{ i18n.t('home.empty.title') }}</h3>
+            <span>{{ i18n.t('home.empty.copy') }}</span>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="category-section" aria-labelledby="category-title">
+    <div class="section-header split">
+      <div>
+        <p class="eyebrow mb-2">{{ i18n.t('home.categories.eyebrow') }}</p>
+        <h2 id="category-title" class="section-title mb-0">{{ i18n.t('home.categories.title') }}</h2>
+      </div>
+    </div>
+
+    <div class="category-grid">
+      @for (category of featuredCategories(); track category.name) {
+        <a
+          class="category-card"
+          routerLink="/catalogo"
+          [queryParams]="{ categoria: category.queryCategory }"
+          data-testid="featured-category"
+        >
+          <img class="category-image" [src]="category.imageUrl" [alt]="category.name" [style.object-position]="category.imagePosition ?? 'center'">
+          <div class="category-content">
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description }}</p>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+</section>

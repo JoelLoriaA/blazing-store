@@ -1,0 +1,199 @@
+@if (producto(); as productoActual) {
+  <section class="product-detail">
+    <a class="back-link d-inline-flex mb-4" [routerLink]="esVistaAdmin ? '/admin/productos' : '/catalogo'">
+      {{ esVistaAdmin ? i18n.t('detail.back.admin') : i18n.t('detail.back.catalog') }}
+    </a>
+
+    <div class="detail-layout">
+      <div class="detail-gallery">
+        <div
+          class="main-image"
+          [class.blazing-placeholder]="!imagenPrincipalVisible()"
+          data-testid="producto-imagen"
+        >
+          @if (imagenPrincipalVisible(); as imagen) {
+            <img
+              class="detail-image"
+              [src]="imagen.url"
+              [alt]="imagen.textoAlternativo || productoActual.nombre"
+              (error)="ocultarImagenPrincipalRota()"
+              data-testid="producto-imagen-real"
+            >
+          }
+        </div>
+
+        @if (productoActual.imagenes.length > 1) {
+          <div class="thumb-grid mt-3">
+            @for (imagen of productoActual.imagenes; track imagen.idImagenProducto) {
+              <div
+                class="thumb-image"
+                [class.blazing-placeholder]="!imagen.url || !imagenMiniaturaVisible(imagen.idImagenProducto)"
+                data-testid="producto-imagen"
+              >
+                @if (imagen.url && imagenMiniaturaVisible(imagen.idImagenProducto)) {
+                  <img
+                    class="detail-image"
+                    [src]="imagen.url"
+                    [alt]="imagen.textoAlternativo || productoActual.nombre"
+                    loading="lazy"
+                    (error)="ocultarImagenMiniaturaRota(imagen.idImagenProducto)"
+                  >
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="detail-panel">
+        <p class="detail-eyebrow mb-2">{{ productoActual.marca.nombre }}</p>
+        <h1 class="detail-title mb-3">{{ productoActual.nombre }}</h1>
+
+        <div class="detail-tags mb-4">
+          <span>{{ productoActual.categoria.nombre }}</span>
+          @if (productoActual.tieneImpuesto) {
+            <span>{{ i18n.t('detail.tax') }}</span>
+          }
+        </div>
+
+        <p class="detail-description mb-4">
+          {{ productoActual.descripcion }}
+        </p>
+
+        <form class="variant-panel" [formGroup]="seleccionForm" [attr.aria-label]="i18n.t('detail.variant.label')">
+          <div class="row g-3">
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="selector-talla">{{ i18n.t('detail.size') }}</label>
+              <select
+                id="selector-talla"
+                class="form-select detail-control"
+                formControlName="talla"
+                data-testid="selector-talla"
+              >
+                <option value="">{{ i18n.t('detail.size.select') }}</option>
+                @for (talla of tallasDisponibles(); track talla) {
+                  <option [value]="talla">{{ talla }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="selector-color">{{ i18n.t('detail.color') }}</label>
+              <select
+                id="selector-color"
+                class="form-select detail-control"
+                formControlName="color"
+                data-testid="selector-color"
+              >
+                <option value="">{{ i18n.t('detail.color.select') }}</option>
+                @for (color of coloresDisponibles(); track color) {
+                  <option [value]="color">{{ color }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </form>
+
+        <div class="purchase-panel mt-4">
+          <div>
+            <span class="price-label">{{ i18n.t('detail.price') }}</span>
+            @if (varianteSeleccionada()) {
+              <strong class="detail-price">{{ formatoPrecio(precioVariante()!) }}</strong>
+            } @else {
+              <strong class="detail-price detail-price-muted">{{ i18n.t('detail.pending') }}</strong>
+            }
+          </div>
+
+          <div class="stock-line">
+            {{ textoStock() }}
+          </div>
+        </div>
+
+        @if (!esVistaAdmin) {
+          <button
+            class="btn btn-light btn-lg add-cart-button mt-4"
+            type="button"
+            data-testid="agregar-carrito"
+            [disabled]="botonCarritoDeshabilitado()"
+            (click)="agregarAlCarrito()"
+          >
+            {{ i18n.t('detail.addCart') }}
+          </button>
+        }
+
+        @if (!esVistaAdmin && mensajeCarrito()) {
+          <p class="cart-feedback" data-testid="mensaje-carrito">
+            {{ mensajeCarrito() }}
+          </p>
+        }
+
+        @if (!esVistaAdmin && mostrarLoginDialog()) {
+          <div class="login-dialog-backdrop" role="presentation" (click)="cerrarLoginDialog()">
+            <div class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="login-dialog-title" (click)="$event.stopPropagation()">
+              <div class="dialog-heading">
+                <span>{{ i18n.t('detail.login.account') }}</span>
+                <button class="dialog-close" type="button" aria-label="Cerrar" (click)="cerrarLoginDialog()">x</button>
+              </div>
+
+              <h2 id="login-dialog-title">{{ i18n.t('detail.login.title') }}</h2>
+              <p>
+                {{ i18n.t('detail.login.copy') }}
+              </p>
+
+              <form class="dialog-form" [formGroup]="loginRapidoForm" (ngSubmit)="iniciarSesionRapida()">
+                <div class="form-field">
+                  <label class="form-label" for="loginRapidoCorreo">{{ i18n.t('detail.login.email') }}</label>
+                  <input
+                    id="loginRapidoCorreo"
+                    class="form-control detail-control"
+                    type="email"
+                    formControlName="correo"
+                    placeholder="cliente@example.com"
+                    data-testid="login-rapido-nombre"
+                  >
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="loginRapidoPassword">{{ i18n.t('detail.login.password') }}</label>
+                  <input
+                    id="loginRapidoPassword"
+                    class="form-control detail-control"
+                    type="password"
+                    formControlName="password"
+                    placeholder="Tu contrasena"
+                    data-testid="login-rapido-password"
+                  >
+                </div>
+
+                @if (mensajeLogin()) {
+                  <p class="dialog-message" data-testid="mensaje-login-rapido">
+                    {{ mensajeLogin() }}
+                  </p>
+                }
+
+                <button class="btn btn-light dialog-submit" type="submit" data-testid="login-rapido-submit">
+                  {{ i18n.t('detail.login.submit') }}
+                </button>
+              </form>
+
+              <a class="dialog-link" routerLink="/registro">
+                {{ i18n.t('detail.login.create') }}
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+} @else if (producto() === undefined) {
+  <section class="not-found-state text-center">
+    <p class="detail-eyebrow mb-2">{{ i18n.t('detail.notFound.eyebrow') }}</p>
+    <h1>{{ i18n.t('detail.notFound.title') }}</h1>
+    <p>
+      {{ i18n.t('detail.notFound.copy') }}
+    </p>
+    <a class="btn btn-light not-found-action" routerLink="/catalogo">
+      {{ i18n.t('detail.back.catalog') }}
+    </a>
+  </section>
+}

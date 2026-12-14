@@ -1,0 +1,248 @@
+<section class="admin-page">
+  <div class="admin-hero">
+    <div>
+      <p class="admin-eyebrow mb-2">{{ i18n.t('admin.eyebrow') }}</p>
+      <h1 class="admin-title mb-3">{{ i18n.t('admin.products') }}</h1>
+      <p class="admin-copy mb-0">
+        {{ i18n.t('admin.products.copy') }}
+      </p>
+    </div>
+
+    <div class="admin-status">
+      <span>{{ i18n.t('admin.products.stockTotal') }}</span>
+      <strong>{{ totalStock() }}</strong>
+    </div>
+  </div>
+
+  <div class="admin-layout">
+    <aside class="admin-menu" [attr.aria-label]="i18n.t('admin.menu')">
+      <a class="menu-link active" routerLink="/admin/productos">{{ i18n.t('admin.products') }}</a>
+      <a class="menu-link" routerLink="/admin/categorias">{{ i18n.t('admin.categories') }}</a>
+      <a class="menu-link" routerLink="/admin/marcas">{{ i18n.t('admin.brands') }}</a>
+      <a class="menu-link" routerLink="/admin/configuracion">{{ i18n.t('admin.companyParams') }}</a>
+      <a class="menu-link" routerLink="/admin/reportes">{{ i18n.t('admin.reportsPdf') }}</a>
+    </aside>
+
+    <div class="admin-panel">
+      <div class="panel-heading">
+        <span>{{ i18n.t('admin.products.searchTitle') }}</span>
+        <button class="ghost-action" type="button" (click)="nuevoProducto()">{{ i18n.t('admin.products.new') }}</button>
+      </div>
+
+      <form class="admin-form admin-form-grid" [formGroup]="filtrosForm" (ngSubmit)="buscar()">
+        <input class="admin-control" type="search" [placeholder]="i18n.t('admin.products.searchPlaceholder')" formControlName="nombre">
+        <select class="admin-control" formControlName="idCategoria">
+          <option [ngValue]="null">{{ i18n.t('admin.products.category') }}</option>
+          @for (categoria of catalogos()?.categorias ?? []; track categoria.idCategoria) {
+            <option [ngValue]="categoria.idCategoria">{{ categoria.nombre }}</option>
+          }
+        </select>
+        <select class="admin-control" formControlName="idMarca">
+          <option [ngValue]="null">{{ i18n.t('admin.products.brand') }}</option>
+          @for (marca of catalogos()?.marcas ?? []; track marca.idMarca) {
+            <option [ngValue]="marca.idMarca">{{ marca.nombre }}</option>
+          }
+        </select>
+        <select class="admin-control" formControlName="idTalla">
+          <option [ngValue]="null">{{ i18n.t('admin.products.size') }}</option>
+          @for (talla of catalogos()?.tallas ?? []; track talla.idTalla) {
+            <option [ngValue]="talla.idTalla">{{ talla.nombre }}</option>
+          }
+        </select>
+        <select class="admin-control" formControlName="idColor">
+          <option [ngValue]="null">{{ i18n.t('admin.products.color') }}</option>
+          @for (color of catalogos()?.colores ?? []; track color.idColor) {
+            <option [ngValue]="color.idColor">{{ color.nombre }}</option>
+          }
+        </select>
+        <button class="admin-button" type="submit">{{ i18n.t('admin.products.search') }}</button>
+      </form>
+
+      @if (mensaje()) {
+        <p class="admin-message" [class.admin-message--success]="mensajeTipo() === 'success'" [class.admin-message--error]="mensajeTipo() === 'error'">{{ mensaje() }}</p>
+      }
+
+      <div class="admin-split">
+        <div class="admin-table">
+          <div class="table-row table-head product-row">
+            <span>{{ i18n.t('admin.products.image') }}</span>
+            <span>{{ i18n.t('admin.products.product') }}</span>
+            <span>{{ i18n.t('admin.products.inventory') }}</span>
+            <span>{{ i18n.t('admin.actions') }}</span>
+          </div>
+
+          @if (cargando()) {
+            <p class="admin-message">{{ i18n.t('admin.products.loading') }}</p>
+          } @else {
+            @for (producto of productos(); track producto.idProducto) {
+              <div class="table-row product-row">
+                <span>
+                  <img class="product-thumb" [src]="imagenProducto(producto)" [alt]="producto.nombre">
+                </span>
+                <span>
+                  <strong>{{ producto.nombre }}</strong>
+                  <small>
+                    {{ producto.marca.nombre }} -
+                    @for (categoria of producto.categorias; track categoria.idCategoria; let last = $last) {
+                      {{ categoria.nombre }}{{ last ? '' : ', ' }}
+                    } @empty {
+                      {{ i18n.t('admin.products.noCategory') }}
+                    }
+                  </small>
+                </span>
+                <span>
+                  <strong>{{ i18n.t('admin.products.units', { count: producto.stockTotal }) }}</strong>
+                  <small>{{ i18n.t('admin.products.skuRegistered', { count: producto.items.length }) }}</small>
+                </span>
+                <span class="actions">
+                  <button class="ghost-action" type="button" (click)="editar(producto)">{{ i18n.t('admin.edit') }}</button>
+                  <a class="ghost-action" [routerLink]="['/admin/productos', producto.idProducto, 'ver']">{{ i18n.t('admin.view') }}</a>
+                  <button class="ghost-action danger" type="button" (click)="eliminarProducto(producto)">{{ i18n.t('admin.delete') }}</button>
+                </span>
+              </div>
+            } @empty {
+              <p class="admin-message">{{ i18n.t('admin.products.empty') }}</p>
+            }
+          }
+        </div>
+
+        <div class="admin-editor">
+          <div class="panel-heading compact">
+            <span>{{ i18n.t(seleccionado() ? 'admin.products.editProduct' : 'admin.products.createProduct') }}</span>
+          </div>
+
+          <form class="admin-form" [formGroup]="productoForm" (ngSubmit)="guardarProductoCompleto()">
+            <input class="admin-control" type="text" [placeholder]="i18n.t('admin.name')" formControlName="nombre">
+            <textarea class="admin-control" rows="3" [placeholder]="i18n.t('admin.description')" formControlName="descripcion"></textarea>
+            <input class="admin-control" type="text" [placeholder]="i18n.t('admin.products.season')" formControlName="temporada">
+            <div class="field-group">
+              <small class="field-hint">{{ i18n.t('admin.products.basePrice') }}</small>
+              <input class="admin-control" type="number" [placeholder]="i18n.t('admin.products.basePricePlaceholder')" formControlName="precioBase">
+            </div>
+            <select class="admin-control" formControlName="idMarca">
+              <option [ngValue]="null">{{ i18n.t('admin.products.brand') }}</option>
+              @for (marca of catalogos()?.marcas ?? []; track marca.idMarca) {
+                <option [ngValue]="marca.idMarca">{{ marca.nombre }}</option>
+              }
+            </select>
+            <div class="field-group">
+              <small class="field-hint">{{ i18n.t('admin.products.categories') }}</small>
+              <div class="option-grid">
+                @for (categoria of catalogos()?.categorias ?? []; track categoria.idCategoria) {
+                  <label class="admin-check">
+                    <input
+                      type="checkbox"
+                      [checked]="categoriaSeleccionada(categoria.idCategoria)"
+                      (change)="alternarCategoria(categoria.idCategoria, $any($event.target).checked)"
+                    >
+                    {{ categoria.nombre }}
+                  </label>
+                }
+              </div>
+            </div>
+            <select class="admin-control" formControlName="idCondicion">
+              <option [ngValue]="null">{{ i18n.t('admin.products.condition') }}</option>
+              @for (condicion of catalogos()?.condiciones ?? []; track condicion.idCondicion) {
+                <option [ngValue]="condicion.idCondicion">{{ condicion.nombre }}</option>
+              }
+            </select>
+            <select class="admin-control" formControlName="idGenero">
+              <option [ngValue]="null">{{ i18n.t('admin.products.gender') }}</option>
+              @for (genero of catalogos()?.generos ?? []; track genero.idGenero) {
+                <option [ngValue]="genero.idGenero">{{ genero.nombre }}</option>
+              }
+            </select>
+            <label class="admin-check">
+              <input type="checkbox" formControlName="aplicaImpuesto">
+              {{ i18n.t('admin.products.appliesTax') }}
+            </label>
+          </form>
+
+          <div class="admin-subpanel">
+            <span class="section-label">{{ i18n.t('admin.products.imageSection') }}</span>
+            @if (seleccionado()) {
+              <p class="selection-note">{{ i18n.t('admin.products.selected', { name: seleccionado()?.nombre ?? '' }) }}</p>
+            } @else {
+              <p class="selection-note">{{ i18n.t('admin.products.imageHelp') }}</p>
+            }
+            @if (seleccionado()?.imagenes?.length) {
+              <div class="imagen-list">
+                @for (img of seleccionado()!.imagenes; track img.idImagen) {
+                  <div class="imagen-row">
+                    <img class="imagen-thumb" [src]="img.urlImagen" [alt]="i18n.t('admin.products.imageAlt', { id: img.idImagen })">
+                    @if (img.principal) {
+                      <span class="imagen-badge">{{ i18n.t('admin.products.main') }}</span>
+                    }
+                    <button class="ghost-action danger" type="button"
+                      (click)="eliminarImagen(img.idImagen)" [disabled]="guardando()">
+                      {{ i18n.t('admin.delete') }}
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+            <form class="admin-form" [formGroup]="imagenForm">
+              <input class="admin-control" type="url" [placeholder]="i18n.t('admin.products.imageUrl')" formControlName="urlImagen">
+              <label class="admin-check">
+                <input type="checkbox" formControlName="principal">
+                {{ i18n.t('admin.products.mainImage') }}
+              </label>
+            </form>
+          </div>
+
+          <div class="admin-subpanel">
+            <div class="subpanel-heading">
+              <span class="section-label">{{ i18n.t('admin.products.skuInventory') }}</span>
+            </div>
+            <p class="selection-note">{{ i18n.t('admin.products.skuHelp') }}</p>
+            @if (seleccionado()?.items?.length) {
+              <div class="sku-list">
+                @for (item of seleccionado()?.items ?? []; track item.idProductoItem) {
+                  <button class="sku-row" type="button" (click)="editarItem(item)">
+                    <span>{{ item.sku }}</span>
+                    <strong>{{ item.stock }} u.</strong>
+                    <small>{{ item.talla.nombre }} / {{ item.color.nombre }}</small>
+                  </button>
+                }
+              </div>
+            }
+            <form class="admin-form admin-form-grid two" [formGroup]="itemForm">
+              <div class="field-group">
+                <small class="field-hint">{{ i18n.t('admin.products.skuUnique') }}</small>
+                <input class="admin-control" type="text" [placeholder]="i18n.t('admin.products.skuPlaceholder')" formControlName="sku">
+              </div>
+              <div class="field-group">
+                <small class="field-hint">{{ i18n.t('admin.products.stockAvailable') }}</small>
+                <input class="admin-control" type="number" [placeholder]="i18n.t('admin.products.quantity')" formControlName="stock">
+              </div>
+              <div class="field-group">
+                <small class="field-hint">{{ i18n.t('admin.products.cost') }}</small>
+                <input class="admin-control" type="number" [placeholder]="i18n.t('admin.products.costPlaceholder')" formControlName="costoCompra">
+              </div>
+              <select class="admin-control" formControlName="idTalla">
+                <option [ngValue]="null">{{ i18n.t('admin.products.size') }}</option>
+                @for (talla of tallasFiltradas(); track talla.idTalla) {
+                  <option [ngValue]="talla.idTalla">{{ talla.nombre }}</option>
+                }
+              </select>
+              <select class="admin-control" formControlName="idColor">
+                <option [ngValue]="null">{{ i18n.t('admin.products.color') }}</option>
+                @for (color of catalogos()?.colores ?? []; track color.idColor) {
+                  <option [ngValue]="color.idColor">{{ color.nombre }}</option>
+                }
+              </select>
+              <label class="admin-check">
+                <input type="checkbox" formControlName="autenticado">
+                {{ i18n.t('admin.products.authenticated') }}
+              </label>
+            </form>
+          </div>
+
+          <button class="admin-button save-all-button" type="button" (click)="guardarProductoCompleto()" [disabled]="guardando()">
+            {{ i18n.t(seleccionado() ? 'admin.products.saveChanges' : 'admin.products.saveComplete') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

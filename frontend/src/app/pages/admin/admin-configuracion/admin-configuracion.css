@@ -1,0 +1,41 @@
+@import '../admin-productos/admin-productos.css';
+
+.config-panel {
+  overflow: hidden;
+}
+
+.config-stack {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.config-section {
+  background: var(--blazing-white);
+  border: 1px solid var(--blazing-line);
+  min-width: 0;
+  padding: 1rem;
+}
+
+.config-row {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.1fr) minmax(8rem, 0.8fr) minmax(6rem, auto);
+}
+
+.config-row span,
+.config-row strong,
+.config-row small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.config-row .ghost-action {
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+}
+
+@media (max-width: 767.98px) {
+  .config-row {
+    grid-template-columns: 1fr;
+  }
+}
